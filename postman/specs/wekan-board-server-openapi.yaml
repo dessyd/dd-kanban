@@ -160,7 +160,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
-  /api/boards/{board}/lists/{currentList}/cards/{card}:
+  /api/boards/{board}/lists/{list}/cards/{card}:
     put:
       tags: [Cards]
       summary: W6 - Update a card
@@ -174,7 +174,7 @@ paths:
       operationId: updateCard
       parameters:
         - $ref: '#/components/parameters/boardPathParam'
-        - name: currentList
+        - name: list
           in: path
           required: true
           schema:
@@ -243,8 +243,6 @@ paths:
           $ref: '#/components/responses/NotFound'
         '401':
           $ref: '#/components/responses/Unauthorized'
-
-  /api/boards/{board}/lists/{list}/cards/{card}:
     delete:
       tags: [Cards]
       summary: W8 - Hard delete a card
