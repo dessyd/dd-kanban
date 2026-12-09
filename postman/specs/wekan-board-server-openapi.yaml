@@ -1,0 +1,622 @@
+openapi: '3.1.0'
+info:
+  version: '1.0.0'
+  title: Wekan Board Server API
+  description: |
+    HTTP-compatible Wekan subset for the board server.
+    
+    This specification describes the 11 endpoints (W1-W11) that the career-ops
+    Wekan provider calls. A server implementing this contract allows the existing
+    `wekan-provider.mjs` to work unchanged.
+    
+    **Authentication:** `Authorization: Bearer <token>` on every request,
+    `Accept: application/json`. The token is minted out of band.
+    Wrong token MUST answer `401` with a **JSON** body (never HTML).
+    
+    **Errors:** JSON with one of `error`, `message`, `reason`, `code`.
+    The provider displays the error to the user.
+    
+    **Ids:** All ids are opaque strings, stable for the life of the object.
+    **Text:** All text is UTF-8 and carries emoji, accents, and special characters.
+    **Dates:** ISO 8601 strings.
+
+servers:
+  - url: https://wekan.example.com
+    description: Wekan server
+  - url: http://localhost:3000
+    description: Local development server
+
+security:
+  - WekanAuth: []
+
+paths:
+  /api/boards/{board}/lists:
+    get:
+      tags: [Lists]
+      summary: W1 - List all lists on a board
+      description: Returns array of `{ _id, title }`
+      operationId: listBoardLists
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+      responses:
+        '200':
+          description: Array of board lists
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WekanList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/boards/{board}/swimlanes:
+    get:
+      tags: [Swimlanes]
+      summary: W2 - List swimlanes on a board
+      description: |
+        Returns array of `{ _id }`, at least one.
+        Called only when no swimlane id is configured; the first is used.
+      operationId: listSwimlanes
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+      responses:
+        '200':
+          description: Array of swimlanes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WekanSwimlane'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/boards/{board}/cards:
+    get:
+      tags: [Cards]
+      summary: W3 - List active cards on a board
+      description: |
+        Returns array of **active** (non-archived) cards.
+        Cards have `{ _id, title, listId, swimlaneId, dateLastActivity }`.
+        `boardId` in response is welcome.
+      operationId: listActiveCards
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+      responses:
+        '200':
+          description: Array of active cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WekanCard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/cards/{card}:
+    get:
+      tags: [Cards]
+      summary: W4 - Get a specific card
+      description: |
+        Returns `{ listId, swimlaneId, archived, boardId? }`.
+        Unknown id MUST return `404`.
+        **Archived cards MUST stay readable**.
+        A card of another board SHOULD carry its `boardId` (the provider treats
+        a different one as missing).
+        Header `ETag: "<revision>"` is optional but, if sent, drives W6.
+      operationId: getCard
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+      responses:
+        '200':
+          description: Card details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WekanCardDetails'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Card revision for optimistic concurrency control
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/boards/{board}/lists/{list}/cards:
+    post:
+      tags: [Cards]
+      summary: W5 - Create a new card
+      description: |
+        Create card; returns `{ _id }`.
+        Missing `title`, `authorId` or `swimlaneId` MUST return `400`.
+      operationId: createCard
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+        - name: list
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The list identifier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WekanCardCreate'
+      responses:
+        '200':
+          description: New card created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/boards/{board}/lists/{currentList}/cards/{card}:
+    put:
+      tags: [Cards]
+      summary: W6 - Update a card
+      description: |
+        Update card; returns JSON.
+        The URL list MUST be the card's **current** list, else `404`.
+        A stale `If-Match` header MUST return `412` (the provider re-reads and
+        retries **once**).
+        Missing `If-Match` MAY be answered `428`.
+        Writing without the header must work if the server sends no ETag.
+      operationId: updateCard
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+        - name: currentList
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The card's current list identifier
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - name: If-Match
+          in: header
+          schema:
+            type: string
+          description: ETag from W4 response for optimistic concurrency
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WekanCardUpdate'
+      responses:
+        '200':
+          description: Card updated
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          description: Precondition Failed - stale ETag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '428':
+          description: Precondition Required - If-Match header missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/boards/{board}/lists/{list}/cards/{card}/archive:
+    post:
+      tags: [Cards]
+      summary: W7 - Archive a card
+      description: |
+        Archive: the card leaves W3, stays readable by W4 with `archived: true`
+      operationId: archiveCard
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+        - name: list
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The list identifier
+        - $ref: '#/components/parameters/cardIdPathParam'
+      responses:
+        '200':
+          description: Card archived
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/boards/{board}/lists/{list}/cards/{card}:
+    delete:
+      tags: [Cards]
+      summary: W8 - Hard delete a card
+      description: |
+        **A DELETE carries a JSON body** with `{ authorId }`.
+        Missing `authorId` MUST return `400`.
+      operationId: deleteCard
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+        - name: list
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The list identifier
+        - $ref: '#/components/parameters/cardIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - authorId
+              properties:
+                authorId:
+                  type: string
+                  description: Author identifier for the deletion
+      responses:
+        '200':
+          description: Card deleted
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/attachment/list/{board}/{swimlane}/{list}/{card}:
+    get:
+      tags: [Attachments]
+      summary: W9 - List card attachments
+      description: |
+        Returns `{ attachments: [{ attachmentId, fileName }] }`.
+        The path must match the card's current placement, else an empty list.
+        Soft-deleted attachments are not listed.
+      operationId: listAttachments
+      parameters:
+        - name: board
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: swimlane
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: list
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: card
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Card attachments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WekanAttachmentList'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/attachment/upload:
+    post:
+      tags: [Attachments]
+      summary: W10 - Upload an attachment
+      description: |
+        **Raw** file body, `Content-Type` = `fileType`, never JSON.
+        Returns `{ attachmentId }`.
+        Same file name twice on one card MUST coexist.
+        Missing parameter MUST return `400`.
+        Accepts at least 5 MB files.
+      operationId: uploadAttachment
+      parameters:
+        - name: boardId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: swimlaneId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: listId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: cardId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: fileName
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: fileType
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          '*/*':
+            schema:
+              type: string
+              format: binary
+              description: Raw file content (DOCX)
+      responses:
+        '200':
+          description: Attachment uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/attachment/delete/{attachmentId}:
+    delete:
+      tags: [Attachments]
+      summary: W11 - Soft delete an attachment
+      description: Soft delete - no longer listed by W9
+      operationId: deleteAttachment
+      parameters:
+        - name: attachmentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Attachment soft-deleted
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    WekanAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Wekan authentication token
+
+  parameters:
+    boardPathParam:
+      name: board
+      in: path
+      required: true
+      schema:
+        type: string
+      description: The board identifier
+
+    cardIdPathParam:
+      name: card
+      in: path
+      required: true
+      schema:
+        type: string
+      description: The card identifier
+
+  schemas:
+    WekanList:
+      type: object
+      required:
+        - _id
+        - title
+      properties:
+        _id:
+          type: string
+          description: Unique list identifier
+        title:
+          type: string
+          description: List name (e.g., "🔍 Spotted", "📤 Applied")
+
+    WekanSwimlane:
+      type: object
+      required:
+        - _id
+      properties:
+        _id:
+          type: string
+          description: Unique swimlane identifier
+
+    WekanCard:
+      type: object
+      required:
+        - _id
+        - title
+        - listId
+        - swimlaneId
+        - dateLastActivity
+      properties:
+        _id:
+          type: string
+          description: Unique card identifier
+        title:
+          type: string
+          description: Card title (e.g., "#1414 - Fondation Reine Paola - Assistant·e administratif·ve")
+        listId:
+          type: string
+          description: The list id this card belongs to
+        swimlaneId:
+          type: string
+          description: The swimlane id this card belongs to
+        dateLastActivity:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of last activity
+        boardId:
+          type: string
+          description: Board identifier (optional but recommended)
+
+    WekanCardDetails:
+      type: object
+      required:
+        - listId
+        - swimlaneId
+        - archived
+      properties:
+        listId:
+          type: string
+          description: The list id this card belongs to
+        swimlaneId:
+          type: string
+          description: The swimlane id this card belongs to
+        archived:
+          type: boolean
+          description: Whether the card is archived
+        boardId:
+          type: string
+          description: Board identifier (optional but recommended)
+
+    WekanCardCreate:
+      type: object
+      required:
+        - title
+        - authorId
+        - swimlaneId
+      properties:
+        title:
+          type: string
+          description: Card title
+        authorId:
+          type: string
+          description: Author identifier
+        swimlaneId:
+          type: string
+          description: Swimlane identifier
+
+    WekanCardUpdate:
+      type: object
+      properties:
+        listId:
+          type: string
+          description: Move card to this list
+        description:
+          type: string
+          minLength: 0
+          maxLength: 16384
+          description: Card description (up to 16,384 characters)
+
+    CardId:
+      type: object
+      required:
+        - _id
+      properties:
+        _id:
+          type: string
+          description: The created card identifier
+
+    WekanAttachmentList:
+      type: object
+      required:
+        - attachments
+      properties:
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/WekanAttachment'
+
+    WekanAttachment:
+      type: object
+      required:
+        - attachmentId
+        - fileName
+      properties:
+        attachmentId:
+          type: string
+          description: Unique attachment identifier
+        fileName:
+          type: string
+          description: Attachment filename
+
+    AttachmentId:
+      type: object
+      required:
+        - attachmentId
+      properties:
+        attachmentId:
+          type: string
+          description: The uploaded attachment identifier
+
+    Error:
+      type: object
+      description: Error response - must contain at least one of error, message, reason, code
+      properties:
+        error:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        reason:
+          type: string
+          description: Reason for the error
+        code:
+          type: integer
+          description: Numeric error code
+
+  responses:
+    Unauthorized:
+      description: Authentication failed - wrong or missing token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

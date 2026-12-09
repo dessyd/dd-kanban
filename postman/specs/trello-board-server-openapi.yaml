@@ -1,0 +1,737 @@
+openapi: '3.1.0'
+info:
+  version: '1.0.0'
+  title: Trello Board Server API
+  description: |
+    HTTP-compatible Trello subset for the board server.
+    
+    This specification describes the 16 endpoints (T1-T16) that the career-ops
+    Trello provider calls. A server implementing this contract allows the existing
+    `trello-provider.mjs` to work unchanged.
+    
+    **Authentication:** Every request MUST carry `key` and `token` as query parameters.
+    Wrong or missing pair MUST return `401`.
+    
+    **Content-Type:** Requests send `Content-Type: application/json` even when they
+    have no body. Servers must not reject an empty body.
+    
+    **Responses:** Any `2xx` response MUST have a valid JSON body (use `{}` when
+    there is nothing to return). Empty bodies cause the provider to throw.
+    
+    **Ids:** All ids are opaque strings, stable for the life of the object.
+    **Text:** All text is UTF-8 and carries emoji, accents, and special characters.
+    **Dates:** ISO 8601 strings.
+
+servers:
+  - url: https://api.trello.com/1
+    description: Default Trello API base (for reference)
+  - url: http://localhost:3000
+    description: Local development server
+
+security:
+  - TrelloAuth: []
+
+paths:
+  /boards/{board}/lists:
+    get:
+      tags: [Lists]
+      summary: T1 - List all lists on a board
+      description: Returns array of `{ id, name }` for the board's lists
+      operationId: listBoardLists
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Array of board lists
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrelloList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /boards/{board}/cards:
+    get:
+      tags: [Cards]
+      summary: T2 - List open cards on a board
+      description: |
+        Returns array of **non-archived** cards with the specified fields.
+        Extra fields in response are acceptable. The `fields` parameter may be ignored.
+      operationId: listOpenCards
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+        - name: filter
+          in: query
+          required: true
+          schema:
+            type: string
+            default: open
+        - name: card_customFieldItems
+          in: query
+          required: true
+          schema:
+            type: boolean
+            default: true
+        - name: fields
+          in: query
+          required: true
+          schema:
+            type: string
+            default: id,name,idList,dateLastActivity,customFieldItems
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Array of open cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrelloCard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /lists/{list}/cards:
+    get:
+      tags: [Cards]
+      summary: T3 - List cards on a list (fallback)
+      description: |
+        Optional fallback used only if T2 fails. Cards without `idList` are accepted.
+      operationId: listCardsByList
+      parameters:
+        - $ref: '#/components/parameters/listPathParam'
+        - name: filter
+          in: query
+          schema:
+            type: string
+            default: open
+        - name: card_customFieldItems
+          in: query
+          schema:
+            type: boolean
+            default: true
+        - name: fields
+          in: query
+          schema:
+            type: string
+            default: id,name,idList,dateLastActivity,customFieldItems
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Array of cards on the list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrelloCard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cards/{id}:
+    get:
+      tags: [Cards]
+      summary: T4 - Get a specific card
+      description: |
+        Returns `{ idList, closed }`. Unknown id MUST return `404`.
+        **Archived cards MUST stay readable** (`closed: true`).
+      operationId: getCard
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - name: fields
+          in: query
+          schema:
+            type: string
+            default: idList,closed
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Card details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrelloCardDetails'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Cards]
+      summary: T15 - Archive a card
+      description: Sets `closed=true`. Card leaves T2/T3, stays readable by T4.
+      operationId: archiveCard
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - name: closed
+          in: query
+          required: true
+          schema:
+            type: boolean
+            default: true
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Card archived
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Cards]
+      summary: T16 - Hard delete a card
+      description: Duplicate cleanup - permanent removal
+      operationId: deleteCard
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Card deleted
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cards:
+    post:
+      tags: [Cards]
+      summary: T5 - Create a new card
+      description: Create card; returns `{ id }`. Unknown list returns `4xx`.
+      operationId: createCard
+      parameters:
+        - name: idList
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: New card created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cards/{id}/idList:
+    put:
+      tags: [Cards]
+      summary: T6 - Move card to another list
+      description: Move card to a different list
+      operationId: moveCard
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - name: value
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Card moved
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cards/{id}/desc:
+    put:
+      tags: [Cards]
+      summary: T7 - Set card description
+      description: |
+        Replace the description. MUST accept at least **16,384 characters**
+        (the provider caps there). Unicode, newlines, markdown round-trip exactly.
+      operationId: setDescription
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DescriptionUpdate'
+      responses:
+        '200':
+          description: Description updated
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cards/{id}/customField/{fieldId}/item:
+    put:
+      tags: [Cards]
+      summary: T8 - Set custom field value
+      description: |
+        Store the value. The provider sends three hardcoded field ids
+        (JobID, Score, Rapport). **Any** field id MUST be accepted.
+        The three PUTs for one card arrive **in parallel**.
+      operationId: setCustomField
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - name: fieldId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomFieldValue'
+      responses:
+        '200':
+          description: Custom field updated
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /boards/{board}/labels:
+    get:
+      tags: [Labels]
+      summary: T9 - List all labels on a board
+      description: Returns array of `{ id, name, color }`
+      operationId: listLabels
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Array of board labels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrelloLabel'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Labels]
+      summary: T10 - Create a new label
+      description: |
+        Create label; returns `{ id }`. Names look like `Score: 4/5`.
+        Colors used: `green`, `yellow`, `orange`, `red`.
+      operationId: createLabel
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: color
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: New label created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cards/{id}/idLabels:
+    post:
+      tags: [Labels]
+      summary: T11 - Attach label to card
+      description: |
+        Attach label. Sent again on **every** push, so a repeat MUST succeed.
+      operationId: attachLabel
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - name: value
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Label attached
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cards/{id}/attachments:
+    get:
+      tags: [Attachments]
+      summary: T12 - List card attachments
+      description: Returns array of `{ id, name }`
+      operationId: listAttachments
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - name: fields
+          in: query
+          schema:
+            type: string
+            default: id,name
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Array of attachments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrelloAttachment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Attachments]
+      summary: T13 - Upload attachment
+      description: |
+        Store attachment; returns `{ id }`. Two attachments with the **same file name**
+        MUST coexist (replacement uploads first, deletes second).
+        Accepts at least 5 MB files.
+      operationId: uploadAttachment
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: DOCX file content
+      responses:
+        '200':
+          description: Attachment uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentId'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cards/{id}/attachments/{attId}:
+    delete:
+      tags: [Attachments]
+      summary: T14 - Delete an attachment
+      description: Removes only that attachment
+      operationId: deleteAttachment
+      parameters:
+        - $ref: '#/components/parameters/cardIdPathParam'
+        - name: attId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/keyQuery'
+        - $ref: '#/components/parameters/tokenQuery'
+      responses:
+        '200':
+          description: Attachment deleted
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    TrelloAuth:
+      type: apiKey
+      in: query
+      name: key
+      description: Trello API key
+    TrelloToken:
+      type: apiKey
+      in: query
+      name: token
+      description: Trello API token
+
+  parameters:
+    boardPathParam:
+      name: board
+      in: path
+      required: true
+      schema:
+        type: string
+      description: The board identifier
+
+    listPathParam:
+      name: list
+      in: path
+      required: true
+      schema:
+        type: string
+      description: The list identifier
+
+    cardIdPathParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+      description: The card identifier
+
+    keyQuery:
+      name: key
+      in: query
+      required: true
+      schema:
+        type: string
+      description: Trello API key
+
+    tokenQuery:
+      name: token
+      in: query
+      required: true
+      schema:
+        type: string
+      description: Trello API token
+
+  schemas:
+    TrelloList:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          description: Unique list identifier
+        name:
+          type: string
+          description: List name (e.g., "🔍 Spotted", "📤 Applied")
+
+    TrelloCard:
+      type: object
+      required:
+        - id
+        - name
+        - idList
+        - dateLastActivity
+      properties:
+        id:
+          type: string
+          description: Unique card identifier
+        name:
+          type: string
+          description: Card title (e.g., "#1414 - Fondation Reine Paola - Assistant·e administratif·ve")
+        idList:
+          type: string
+          description: The list id this card belongs to
+        dateLastActivity:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of last activity
+        customFieldItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomFieldItem'
+
+    TrelloCardDetails:
+      type: object
+      required:
+        - idList
+        - closed
+      properties:
+        idList:
+          type: string
+          description: The list id this card belongs to
+        closed:
+          type: boolean
+          description: Whether the card is archived
+
+    CustomFieldItem:
+      type: object
+      required:
+        - idCustomField
+        - value
+      properties:
+        idCustomField:
+          type: string
+          description: Custom field identifier
+        value:
+          $ref: '#/components/schemas/CustomFieldValue'
+
+    CustomFieldValue:
+      type: object
+      properties:
+        number:
+          type: string
+          description: Numeric value (sent as string by Trello)
+        text:
+          type: string
+          description: Text value
+
+    TrelloLabel:
+      type: object
+      required:
+        - id
+        - name
+        - color
+      properties:
+        id:
+          type: string
+          description: Unique label identifier
+        name:
+          type: string
+          description: Label name (e.g., "Score: 4/5")
+        color:
+          type: string
+          enum: [green, yellow, orange, red, blue, purple, pink, black, gray, lime, sky, null]
+          description: Label color
+
+    TrelloAttachment:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          description: Unique attachment identifier
+        name:
+          type: string
+          description: Attachment filename
+
+    CardId:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          description: The created card identifier
+
+    LabelId:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          description: The created label identifier
+
+    AttachmentId:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          description: The uploaded attachment identifier
+
+    DescriptionUpdate:
+      type: object
+      required:
+        - value
+      properties:
+        value:
+          type: string
+          minLength: 0
+          maxLength: 16384
+          description: Card description text (up to 16,384 characters)
+
+    Error:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Human-readable error message
+
+  responses:
+    Unauthorized:
+      description: Authentication failed - wrong or missing key/token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
