@@ -1,6 +1,4 @@
-_postman_id: trello-board-server-env-uuid
 name: Trello Board Server
-description: Environment variables for testing Trello-compatible board server API
 
 values:
   - key: baseUrl

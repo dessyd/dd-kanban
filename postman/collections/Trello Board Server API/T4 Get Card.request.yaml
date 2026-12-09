@@ -1,0 +1,14 @@
+$kind: 'http-request'
+method: 'GET'
+url: '{{baseUrl}}/cards/{{cardId}}?fields=idList,closed&key={{trelloKey}}&token={{trelloToken}}'
+order: 4000
+headers:
+  - key: 'Content-Type'
+    value: 'application/json'
+queryParams:
+  - key: 'fields'
+    value: 'idList,closed'
+  - key: 'key'
+    value: '{{trelloKey}}'
+  - key: 'token'
+    value: '{{trelloToken}}'

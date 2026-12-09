@@ -1,0 +1,18 @@
+$kind: 'http-request'
+method: 'POST'
+url: '{{baseUrl}}/cards/{{cardId}}/attachments?key={{trelloKey}}&token={{trelloToken}}'
+order: 14000
+headers:
+  - key: 'Content-Type'
+    value: 'multipart/form-data'
+queryParams:
+  - key: 'key'
+    value: '{{trelloKey}}'
+  - key: 'token'
+    value: '{{trelloToken}}'
+body:
+  type: 'formdata'
+  content:
+    - key: 'file'
+      type: 'file'
+      src: '{{attachmentPath}}'

@@ -1,6 +1,4 @@
-_postman_id: wekan-board-server-env-uuid
 name: Wekan Board Server
-description: Environment variables for testing Wekan-compatible board server API
 
 values:
   - key: baseUrl

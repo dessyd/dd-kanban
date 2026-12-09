@@ -1,0 +1,14 @@
+$kind: 'http-request'
+method: 'PUT'
+url: '{{baseUrl}}/cards/{{cardId}}?closed=true&key={{trelloKey}}&token={{trelloToken}}'
+order: 16000
+headers:
+  - key: 'Content-Type'
+    value: 'application/json'
+queryParams:
+  - key: 'closed'
+    value: 'true'
+  - key: 'key'
+    value: '{{trelloKey}}'
+  - key: 'token'
+    value: '{{trelloToken}}'

@@ -1,0 +1,14 @@
+$kind: 'http-request'
+method: 'POST'
+url: '{{baseUrl}}/cards/{{cardId}}/idLabels?value={{labelId}}&key={{trelloKey}}&token={{trelloToken}}'
+order: 12000
+headers:
+  - key: 'Content-Type'
+    value: 'application/json'
+queryParams:
+  - key: 'value'
+    value: '{{labelId}}'
+  - key: 'key'
+    value: '{{trelloKey}}'
+  - key: 'token'
+    value: '{{trelloToken}}'

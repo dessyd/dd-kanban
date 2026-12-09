@@ -1,0 +1,9 @@
+$kind: 'http-request'
+method: 'DELETE'
+url: '{{baseUrl}}/api/attachment/delete/{{attachmentId}}'
+order: 12000
+headers:
+  - key: 'Authorization'
+    value: 'Bearer {{wekanToken}}'
+  - key: 'Accept'
+    value: 'application/json'

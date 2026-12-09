@@ -9,11 +9,11 @@ workspace:
 
 localResources:
   collections:
-    - postman/collections/Trello Board Server API.yaml
-    - postman/collections/Wekan Board Server API.yaml
+    - ../postman/collections/Trello Board Server API
+    - ../postman/collections/Wekan Board Server API
   environments:
-    - postman/environments/Trello Board Server.yaml
-    - postman/environments/Wekan Board Server.yaml
+    - ../postman/environments/Trello Board Server.environment.yaml
+    - ../postman/environments/Wekan Board Server.environment.yaml
 
 # Available Collections:
 # - Trello Board Server API.yaml: 16 endpoints (T1-T16) for Trello-compatible servers

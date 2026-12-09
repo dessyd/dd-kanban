@@ -1,0 +1,12 @@
+$kind: 'http-request'
+method: 'DELETE'
+url: '{{baseUrl}}/cards/{{cardId}}/attachments/{{attachmentId}}?key={{trelloKey}}&token={{trelloToken}}'
+order: 15000
+headers:
+  - key: 'Content-Type'
+    value: 'application/json'
+queryParams:
+  - key: 'key'
+    value: '{{trelloKey}}'
+  - key: 'token'
+    value: '{{trelloToken}}'

@@ -1,0 +1,14 @@
+$kind: 'http-request'
+method: 'PUT'
+url: '{{baseUrl}}/cards/{{cardId}}/idList?value={{targetListId}}&key={{trelloKey}}&token={{trelloToken}}'
+order: 6000
+headers:
+  - key: 'Content-Type'
+    value: 'application/json'
+queryParams:
+  - key: 'value'
+    value: '{{targetListId}}'
+  - key: 'key'
+    value: '{{trelloKey}}'
+  - key: 'token'
+    value: '{{trelloToken}}'

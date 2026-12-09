@@ -1,0 +1,16 @@
+$kind: 'http-request'
+method: 'POST'
+url: '{{baseUrl}}/cards?idList={{listId}}&name={{cardTitle}}&key={{trelloKey}}&token={{trelloToken}}'
+order: 5000
+headers:
+  - key: 'Content-Type'
+    value: 'application/json'
+queryParams:
+  - key: 'idList'
+    value: '{{listId}}'
+  - key: 'name'
+    value: '{{cardTitle}}'
+  - key: 'key'
+    value: '{{trelloKey}}'
+  - key: 'token'
+    value: '{{trelloToken}}'

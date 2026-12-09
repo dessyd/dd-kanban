@@ -1,0 +1,15 @@
+$kind: 'http-request'
+method: 'PUT'
+url: '{{baseUrl}}/cards/{{cardId}}/customField/{{fieldId}}/item?key={{trelloKey}}&token={{trelloToken}}'
+order: 9000
+headers:
+  - key: 'Content-Type'
+    value: 'application/json'
+queryParams:
+  - key: 'key'
+    value: '{{trelloKey}}'
+  - key: 'token'
+    value: '{{trelloToken}}'
+body:
+  type: 'json'
+  content: '{"value": {"text": "{{textValue}}"}}'
