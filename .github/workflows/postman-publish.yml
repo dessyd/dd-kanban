@@ -3,18 +3,27 @@ name: Publish Postman workspace
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postman-publish
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Postman CLI
         run: |
-          curl -o- "https://dl-cli.pstmn.io/install/unix.sh" | sh
-          echo "$HOME/.postman/bin" >> $GITHUB_PATH
-          export PATH="$HOME/.postman/bin:$PATH"
+          curl -fsSL "https://dl-cli.pstmn.io/install/unix.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Verify Postman CLI
         run: |
@@ -23,38 +32,12 @@ jobs:
 
       - name: Log in to Postman
         run: postman login --with-api-key "$POSTMAN_API_KEY"
-        env:
-          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
 
       - name: Verify login
         run: postman whoami
-        env:
-          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
 
-      - name: Lint Trello collection
-        run: postman collection lint "postman/collections/Trello Board Server API.json"
-        env:
-          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+      - name: Lint workspace
+        run: postman workspace lint
 
-      - name: Lint Wekan collection
-        run: postman collection lint "postman/collections/Wekan Board Server API.json"
-        env:
-          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
-
-      - name: Import Trello collection to Postman
-        run: |
-          postman collection import "postman/collections/Trello Board Server API.json" \
-            --workspace "${{ secrets.POSTMAN_WORKSPACE_ID }}" \
-            --yes
-        env:
-          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
-          POSTMAN_WORKSPACE_ID: ${{ secrets.POSTMAN_WORKSPACE_ID }}
-
-      - name: Import Wekan collection to Postman
-        run: |
-          postman collection import "postman/collections/Wekan Board Server API.json" \
-            --workspace "${{ secrets.POSTMAN_WORKSPACE_ID }}" \
-            --yes
-        env:
-          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
-          POSTMAN_WORKSPACE_ID: ${{ secrets.POSTMAN_WORKSPACE_ID }}
+      - name: Push workspace to Postman
+        run: postman workspace push --yes -m "CI ${GITHUB_SHA::7}"
