@@ -18,11 +18,11 @@ jobs:
         env:
           POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
 
-      - name: Validate Trello collection
-        run: postman collection validate "postman/collections/Trello Board Server API.yaml"
+      - name: Lint Trello collection
+        run: postman collection lint "postman/collections/Trello Board Server API.yaml"
 
-      - name: Validate Wekan collection
-        run: postman collection validate "postman/collections/Wekan Board Server API.yaml"
+      - name: Lint Wekan collection
+        run: postman collection lint "postman/collections/Wekan Board Server API.yaml"
 
       - name: Import Trello collection to Postman
         run: |
