@@ -215,34 +215,6 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
-
-  /api/boards/{board}/lists/{list}/cards/{card}/archive:
-    post:
-      tags: [Cards]
-      summary: W7 - Archive a card
-      description: |
-        Archive: the card leaves W3, stays readable by W4 with `archived: true`
-      operationId: archiveCard
-      parameters:
-        - $ref: '#/components/parameters/boardPathParam'
-        - name: list
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The list identifier
-        - $ref: '#/components/parameters/cardIdPathParam'
-      responses:
-        '200':
-          description: Card archived
-          content:
-            application/json:
-              schema:
-                type: object
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
     delete:
       tags: [Cards]
       summary: W8 - Hard delete a card
@@ -280,6 +252,34 @@ paths:
                 type: object
         '400':
           $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/boards/{board}/lists/{list}/cards/{card}/archive:
+    post:
+      tags: [Cards]
+      summary: W7 - Archive a card
+      description: |
+        Archive: the card leaves W3, stays readable by W4 with `archived: true`
+      operationId: archiveCard
+      parameters:
+        - $ref: '#/components/parameters/boardPathParam'
+        - name: list
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The list identifier
+        - $ref: '#/components/parameters/cardIdPathParam'
+      responses:
+        '200':
+          description: Card archived
+          content:
+            application/json:
+              schema:
+                type: object
         '404':
           $ref: '#/components/responses/NotFound'
         '401':
