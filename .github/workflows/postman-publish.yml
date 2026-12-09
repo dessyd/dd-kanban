@@ -1,0 +1,41 @@
+name: Publish Postman workspace
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Postman CLI
+        run: curl -o- "https://dl-cli.pstmn.io/install/unix.sh" | sh
+
+      - name: Log in to Postman
+        run: postman login --with-api-key "$POSTMAN_API_KEY"
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+
+      - name: Validate Trello collection
+        run: postman collection validate "postman/collections/Trello Board Server API.yaml"
+
+      - name: Validate Wekan collection
+        run: postman collection validate "postman/collections/Wekan Board Server API.yaml"
+
+      - name: Import Trello collection to Postman
+        run: |
+          postman collection import "postman/collections/Trello Board Server API.yaml" \
+            --workspace "${{ secrets.POSTMAN_WORKSPACE_ID }}"
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+          POSTMAN_WORKSPACE_ID: ${{ secrets.POSTMAN_WORKSPACE_ID }}
+
+      - name: Import Wekan collection to Postman
+        run: |
+          postman collection import "postman/collections/Wekan Board Server API.yaml" \
+            --workspace "${{ secrets.POSTMAN_WORKSPACE_ID }}"
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+          POSTMAN_WORKSPACE_ID: ${{ secrets.POSTMAN_WORKSPACE_ID }}
