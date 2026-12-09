@@ -13,6 +13,7 @@ This directory contains Postman collections and environments in **YAML format** 
 **Format:** Postman v3 YAML format (compatible with Local Mode)
 
 **Endpoints Included:**
+
 - **Board & Lists:** T1 (Get Board Lists), T2 (Get Board Cards), T3 (Get List Cards - fallback)
 - **Card Operations:** T4 (Get Card), T5 (Create Card), T6 (Move Card), T7 (Set Description), T15 (Archive Card), T16 (Delete Card)
 - **Custom Fields:** T8 (Set Custom Field - number and text variants)
@@ -30,6 +31,7 @@ This directory contains Postman collections and environments in **YAML format** 
 **Format:** Postman v3 YAML format (compatible with Local Mode)
 
 **Endpoints Included:**
+
 - **Board & Lists:** W1 (Get Board Lists), W2 (Get Board Swimlanes), W3 (Get Board Cards)
 - **Card Operations:** W4 (Get Card), W5 (Create Card), W6 (Update Card - Description and Move variants), W7 (Archive Card), W8 (Delete Card)
 - **Attachments:** W9 (Get Attachments), W10 (Upload Attachment), W11 (Delete Attachment)
@@ -45,6 +47,7 @@ This directory contains Postman collections and environments in **YAML format** 
 **Authentication:** Query parameters (`key=` and `token=`)
 
 **Variables:**
+
 - `baseUrl` - Base URL for the Trello-compatible server (default: `https://api.trello.com/1`)
 - `boardId` - Board ID to test against
 - `trelloKey` - Trello API key
@@ -63,6 +66,7 @@ This directory contains Postman collections and environments in **YAML format** 
 **Authentication:** Bearer token in Authorization header
 
 **Variables:**
+
 - `baseUrl` - Base URL for the Wekan-compatible server (default: `http://localhost:8080`)
 - `boardId` - Board ID to test against
 - `wekanToken` - Wekan API Bearer token
@@ -102,6 +106,7 @@ To add tests to the requests:
 For complete test coverage, implement the following contract tests from section 6 of the specification:
 
 **Trello Contract Tests (CT-T01 to CT-T15):**
+
 - CT-T01: Wrong token returns 401
 - CT-T02: Board lists match B3 (8 lists with exact names)
 - CT-T03: Card creation and listing
@@ -119,6 +124,7 @@ For complete test coverage, implement the following contract tests from section 
 - CT-T15: Empty body with JSON Content-Type accepted
 
 **Wekan Contract Tests (CT-W01 to CT-W15):**
+
 - CT-W01: Wrong token returns 401 with JSON body
 - CT-W02: Board lists match B3 and at least one swimlane
 - CT-W03: Card creation validation (missing fields return 400)
@@ -138,18 +144,21 @@ For complete test coverage, implement the following contract tests from section 
 ## Requirements Coverage
 
 ### Section 3: Trello Subset
+
 - ✅ All 16 endpoints (T1-T16) implemented
 - ✅ Correct HTTP methods (GET, POST, PUT, DELETE)
 - ✅ Query parameter authentication (`key=` and `token=`)
 - ✅ Proper request/response formats
 
 ### Section 4: Wekan Subset
+
 - ✅ All 11 endpoints (W1-W11) implemented
 - ✅ Bearer token authentication
 - ✅ Proper URL paths and query parameters
 - ✅ Raw file body for W10 upload
 
 ### Section 5: Behaviors (B1-B8)
+
 - ✅ B1: Archived cards readable via T4/W4
 - ✅ B2: dateLastActivity tracking
 - ✅ B3: 8 lists with exact names from ref/states.yml
@@ -177,7 +186,7 @@ postman/
 ## Tips
 
 1. **For Trello:** All parameters (including for POST/PUT) go in the query string with `key=` and `token=` for authentication
-2. **For Wekan:** 
+2. **For Wekan:**
    - DELETE requests require a JSON body with `authorId`
    - W10 uses raw file body with Content-Type matching fileType, not JSON
    - ETag from W4 should be used in W6 If-Match header
@@ -186,6 +195,7 @@ postman/
 ## YAML Format Notes
 
 These files use **Postman v3 YAML format** which is:
+
 - Compatible with Postman Local Mode
 - Can be imported directly into Postman
 - Supports all Postman collection features

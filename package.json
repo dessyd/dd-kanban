@@ -1,0 +1,28 @@
+{
+  "name": "dd-kanban",
+  "version": "1.0.0",
+  "description": "Board server API specifications and Postman collections for Trello and Wekan compatibility",
+  "type": "module",
+  "scripts": {
+    "test:trello": "TRELLO_BASE_URL=${TRELLO_BASE_URL:-https://api.trello.com/1} TRELLO_KEY=${TRELLO_KEY} TRELLO_TOKEN=${TRELLO_TOKEN} TRELLO_BOARD_ID=${TRELLO_BOARD_ID} node tests/trello-contract-tests.mjs",
+    "test:wekan": "WEKAN_BASE_URL=${WEKAN_BASE_URL:-http://localhost:3000} WEKAN_TOKEN=${WEKAN_TOKEN} WEKAN_BOARD_ID=${WEKAN_BOARD_ID} node tests/wekan-contract-tests.mjs",
+    "test": "npm run test:trello && npm run test:wekan",
+    "test:trello:only": "node tests/trello-contract-tests.mjs",
+    "test:wekan:only": "node tests/wekan-contract-tests.mjs"
+  },
+  "keywords": [
+    "kanban",
+    "board-server",
+    "openapi",
+    "postman",
+    "api",
+    "trello",
+    "wekan",
+    "sync"
+  ],
+  "author": "dessyd",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
