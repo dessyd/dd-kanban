@@ -1,18 +1,18 @@
 # Postman Collections for Board Server API
 
-This directory contains **Postman Collection v3 YAML** files for testing a board server that implements the **Trello-compatible** and **Wekan-compatible** subsets as defined in the [Board Server Interface Specification](../docs/board-server-interface-spec.md).
+This directory contains **Postman Collection v3** directories (one YAML file per request) for testing a board server that implements the **Trello-compatible** and **Wekan-compatible** subsets as defined in the [Board Server Interface Specification](../docs/board-server-interface-spec.md).
 
 ## Collections
 
 ### 📋 Trello Board Server API
-- **File:** `collections/Trello Board Server API.yaml`
-- **Format:** Postman Collection v3 YAML
+- **Directory:** `collections/Trello Board Server API/`
+- **Format:** Postman Collection v3 (directory of `*.request.yaml` files)
 - **Endpoints:** 16 endpoints (T1-T16)
 - **Purpose:** Trello-compatible API for career-ops synchronization
 
 ### 🏊 Wekan Board Server API
-- **File:** `collections/Wekan Board Server API.yaml`
-- **Format:** Postman Collection v3 YAML
+- **Directory:** `collections/Wekan Board Server API/`
+- **Format:** Postman Collection v3 (directory of `*.request.yaml` files)
 - **Endpoints:** 11 endpoints (W1-W11)
 - **Purpose:** Wekan-compatible API for career-ops synchronization
 
@@ -71,17 +71,20 @@ All 11 Wekan endpoints are validated against their contract requirements.
 
 ## Validation
 
-To validate the collections using Postman CLI:
+To lint the collections using Postman CLI:
 
 ```bash
-# Validate Trello collection
-postman collection validate "postman/collections/Trello Board Server API.yaml"
+# Lint a single collection
+postman collection lint "postman/collections/Trello Board Server API"
+postman collection lint "postman/collections/Wekan Board Server API"
 
-# Validate Wekan collection
-postman collection validate "postman/collections/Wekan Board Server API.yaml"
+# Lint the whole workspace (config + every entity)
+postman workspace lint
 ```
 
-## Importing to Postman
+## Publishing to Postman
+
+The workspace is bound through `.postman/resources.yaml`, so no workspace ID is needed on the command line.
 
 ### Using Postman CLI
 
@@ -89,40 +92,32 @@ postman collection validate "postman/collections/Wekan Board Server API.yaml"
 # Login to Postman
 postman login --with-api-key "$POSTMAN_API_KEY"
 
-# Import Trello collection to workspace
-postman collection import "postman/collections/Trello Board Server API.yaml" \
-  --workspace "$POSTMAN_WORKSPACE_ID"
+# Preview local-vs-cloud drift (read-only)
+postman workspace diff
 
-# Import Wekan collection to workspace
-postman collection import "postman/collections/Wekan Board Server API.yaml" \
-  --workspace "$POSTMAN_WORKSPACE_ID"
+# Push collections, environments and specs to the workspace
+postman workspace push --yes
 ```
 
 ### Using Postman Desktop
 
-1. Open Postman
-2. Click **Import**
-3. Select the YAML file from the `postman/collections/` directory
-4. Choose a workspace
-5. The collection will be imported with all requests, descriptions, and example responses
+Open this repository folder in Postman (Local Mode): the collections are discovered through `.postman/resources.yaml`.
 
 ## GitHub Actions Workflow
 
-The workflow `.github/workflows/postman-publish.yml` automatically:
+The workflow `.github/workflows/postman-publish.yml` runs on push to `main` (and manually via **Run workflow**):
 
-1. Validates both collections on push to `main`
-2. Imports collections to Postman workspace (if secrets configured)
+1. Installs the Postman CLI and logs in
+2. Lints the workspace (`postman workspace lint`)
+3. Pushes it to the Postman workspace (`postman workspace push --yes`)
 
 ### Required Secrets
-
-For the workflow to fully execute, configure these GitHub repository secrets:
 
 | Secret | Description | Required |
 |--------|-------------|----------|
 | `POSTMAN_API_KEY` | Postman API key for authentication | ✅ Yes |
-| `POSTMAN_WORKSPACE_ID` | Postman workspace ID to import collections | ✅ Yes |
 
-Without these secrets, the workflow will validate the collections but skip the import step.
+The target workspace comes from `.postman/resources.yaml`.
 
 ## Endpoint Coverage
 

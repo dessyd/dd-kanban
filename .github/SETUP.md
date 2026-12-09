@@ -25,17 +25,18 @@ contract-testing
 
 ## GitHub Secrets Configuration
 
-To enable the Postman publish workflow, configure these **repository secrets** in GitHub:
+To enable the Postman publish workflow, configure this **repository secret** in GitHub:
 
-### 1. POSTMAN_API_KEY
+### POSTMAN_API_KEY
 **Value:** Your Postman API key (from Postman settings)
 **How to get:**
 - Go to [Postman Account Settings](https://web.postman.co/settings/me/api-keys)
 - Generate a new API key or copy existing one
 
-### 2. POSTMAN_WORKSPACE_ID
-**Value:** `98b2cb78-5794-4900-a888-af1f64f29467`
-**Workspace URL:** https://go.postman.co/workspace/98b2cb78-5794-4900-a888-af1f64f29467
+### Target workspace
+The workspace is read from `.postman/resources.yaml` (no secret needed):
+**ID:** `98b2cb78-5794-4900-a888-af1f64f29467`
+**URL:** https://go.postman.co/workspace/98b2cb78-5794-4900-a888-af1f64f29467
 
 ## Configuration Steps
 
@@ -46,11 +47,6 @@ To enable the Postman publish workflow, configure these **repository secrets** i
 3. **Add POSTMAN_API_KEY:**
    - Name: `POSTMAN_API_KEY`
    - Value: `[your Postman API key]`
-   - Click **Add secret**
-
-4. **Add POSTMAN_WORKSPACE_ID:**
-   - Name: `POSTMAN_WORKSPACE_ID`
-   - Value: `98b2cb78-5794-4900-a888-af1f64f29467`
    - Click **Add secret**
 
 ## Verify Setup
@@ -66,11 +62,11 @@ You can also manually trigger it:
 
 ```
 ✅ Install Postman CLI
+✅ Verify Postman CLI
 ✅ Log in to Postman (using POSTMAN_API_KEY)
-✅ Validate Trello collection (lint)
-✅ Validate Wekan collection (lint)
-✅ Import Trello collection to workspace 98b2cb78...
-✅ Import Wekan collection to workspace 98b2cb78...
+✅ Verify login
+✅ Lint workspace
+✅ Push workspace to Postman
 ```
 
 ## Workspace Information
@@ -79,14 +75,14 @@ You can also manually trigger it:
 - **Workspace ID:** `98b2cb78-5794-4900-a888-af1f64f29467`
 - **Workspace URL:** https://go.postman.co/workspace/98b2cb78-5794-4900-a888-af1f64f29467
 
-## Collections to be Imported
+## Collections to be Pushed
 
 1. **Trello Board Server API**
-   - File: `postman/collections/Trello Board Server API.yaml`
+   - Directory: `postman/collections/Trello Board Server API/`
    - Endpoints: 16 (T1-T16)
    - Format: Postman Collection v3
 
 2. **Wekan Board Server API**
-   - File: `postman/collections/Wekan Board Server API.yaml`
+   - Directory: `postman/collections/Wekan Board Server API/`
    - Endpoints: 11 (W1-W11)
    - Format: Postman Collection v3
