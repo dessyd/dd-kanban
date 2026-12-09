@@ -1,0 +1,89 @@
+_postman_id: trello-board-server-env-uuid
+name: Trello Board Server
+description: Environment variables for testing Trello-compatible board server API
+
+values:
+  - key: baseUrl
+    value: https://api.trello.com/1
+    type: default
+    description: Base URL for Trello-compatible board server
+
+  - key: boardId
+    value: YOUR_BOARD_ID
+    type: default
+    description: The board ID to test against
+
+  - key: trelloKey
+    value: YOUR_TRELLO_KEY
+    type: default
+    description: Trello API key (used as query parameter)
+
+  - key: trelloToken
+    value: YOUR_TRELLO_TOKEN
+    type: default
+    description: Trello API token (used as query parameter)
+
+  - key: listId
+    value: YOUR_LIST_ID
+    type: default
+    description: A list ID on the board
+
+  - key: targetListId
+    value: YOUR_TARGET_LIST_ID
+    type: default
+    description: A different list ID for move operations
+
+  - key: cardId
+    value: YOUR_CARD_ID
+    type: default
+    description: A card ID for testing
+
+  - key: cardTitle
+    value: Test Card ${{timestamp}}
+    type: default
+    description: Title for new test cards
+
+  - key: description
+    value: This is a test description with unicode
+    type: default
+    description: Description for test cards
+
+  - key: fieldId
+    value: customField_1
+    type: default
+    description: Custom field ID for testing
+
+  - key: fieldValue
+    value: "100"
+    type: default
+    description: Custom field value for testing
+
+  - key: textValue
+    value: reports/test-report.md
+    type: default
+    description: Text custom field value
+
+  - key: labelName
+    value: Score 4/5
+    type: default
+    description: Label name for testing
+
+  - key: labelColor
+    value: green
+    type: default
+    description: Label color for testing
+
+  - key: labelId
+    value: YOUR_LABEL_ID
+    type: default
+    description: Label ID for testing
+
+  - key: attachmentPath
+    value: /path/to/test.docx
+    type: default
+    description: Path to DOCX file for upload testing
+
+  - key: attachmentId
+    value: YOUR_ATTACHMENT_ID
+    type: default
+    description: Attachment ID for testing

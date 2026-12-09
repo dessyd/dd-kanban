@@ -1,0 +1,408 @@
+info:
+  _postman_id: trello-board-server-api-uuid
+  name: Trello Board Server API
+  schema: https://schema.getpostman.com/json/collection/v2.1.0/collection.json
+  description: |
+    Trello subset API endpoints for the board server as defined in the interface specification.
+    Contains all 16 Trello endpoints (T1-T16) with contract validation tests.
+
+item:
+  - name: T1 Get Board Lists
+    request:
+      method: GET
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/boards/{{boardId}}/lists?key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - boards
+          - "{{boardId}}"
+          - lists
+        query:
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+
+  - name: T2 Get Board Cards
+    request:
+      method: GET
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/boards/{{boardId}}/cards?filter=open&card_customFieldItems=true&fields=id,name,idList,dateLastActivity,customFieldItems&key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - boards
+          - "{{boardId}}"
+          - cards
+        query:
+          - key: filter
+            value: open
+          - key: card_customFieldItems
+            value: "true"
+          - key: fields
+            value: id,name,idList,dateLastActivity,customFieldItems
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+
+  - name: T3 Get List Cards
+    request:
+      method: GET
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/lists/{{listId}}/cards?filter=open&card_customFieldItems=true&fields=id,name,idList,dateLastActivity,customFieldItems&key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - lists
+          - "{{listId}}"
+          - cards
+        query:
+          - key: filter
+            value: open
+          - key: card_customFieldItems
+            value: "true"
+          - key: fields
+            value: id,name,idList,dateLastActivity,customFieldItems
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+
+  - name: T4 Get Card
+    request:
+      method: GET
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}?fields=idList,closed&key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+        query:
+          - key: fields
+            value: idList,closed
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+
+  - name: T5 Create Card
+    request:
+      method: POST
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards?idList={{listId}}&name={{cardTitle}}&key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+        query:
+          - key: idList
+            value: "{{listId}}"
+          - key: name
+            value: "{{cardTitle}}"
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: ""
+
+  - name: T6 Move Card
+    request:
+      method: PUT
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}/idList?value={{targetListId}}&key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+          - idList
+        query:
+          - key: value
+            value: "{{targetListId}}"
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: ""
+
+  - name: T7 Set Description
+    request:
+      method: PUT
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}/desc?key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+          - desc
+        query:
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: '{"value": "{{description}}"}'
+
+  - name: T8 Set Custom Field
+    request:
+      method: PUT
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}/customField/{{fieldId}}/item?key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+          - customField
+          - "{{fieldId}}"
+          - item
+        query:
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: '{"value": {"number": "{{fieldValue}}"}}'
+
+  - name: T8 Set Custom Field Text
+    request:
+      method: PUT
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}/customField/{{fieldId}}/item?key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+          - customField
+          - "{{fieldId}}"
+          - item
+        query:
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: '{"value": {"text": "{{textValue}}"}}'
+
+  - name: T9 Get Labels
+    request:
+      method: GET
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/boards/{{boardId}}/labels?key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - boards
+          - "{{boardId}}"
+          - labels
+        query:
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+
+  - name: T10 Create Label
+    request:
+      method: POST
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/boards/{{boardId}}/labels?name={{labelName}}&color={{labelColor}}&key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - boards
+          - "{{boardId}}"
+          - labels
+        query:
+          - key: name
+            value: "{{labelName}}"
+          - key: color
+            value: "{{labelColor}}"
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: ""
+
+  - name: T11 Attach Label
+    request:
+      method: POST
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}/idLabels?value={{labelId}}&key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+          - idLabels
+        query:
+          - key: value
+            value: "{{labelId}}"
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: ""
+
+  - name: T12 Get Attachments
+    request:
+      method: GET
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}/attachments?fields=id,name&key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+          - attachments
+        query:
+          - key: fields
+            value: id,name
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+
+  - name: T13 Upload Attachment
+    request:
+      method: POST
+      header:
+        - key: Content-Type
+          value: multipart/form-data
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}/attachments?key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+          - attachments
+        query:
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+      body:
+        mode: formdata
+        formdata:
+          - key: file
+            type: file
+            src: "{{attachmentPath}}"
+
+  - name: T14 Delete Attachment
+    request:
+      method: DELETE
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}/attachments/{{attachmentId}}?key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+          - attachments
+          - "{{attachmentId}}"
+        query:
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+
+  - name: T15 Archive Card
+    request:
+      method: PUT
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}?closed=true&key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+        query:
+          - key: closed
+            value: "true"
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: ""
+
+  - name: T16 Delete Card
+    request:
+      method: DELETE
+      header:
+        - key: Content-Type
+          value: application/json
+      url:
+        raw: "{{baseUrl}}/cards/{{cardId}}?key={{trelloKey}}&token={{trelloToken}}"
+        host:
+          - "{{baseUrl}}"
+        path:
+          - cards
+          - "{{cardId}}"
+        query:
+          - key: key
+            value: "{{trelloKey}}"
+          - key: token
+            value: "{{trelloToken}}"

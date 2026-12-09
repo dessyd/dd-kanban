@@ -1,0 +1,74 @@
+_postman_id: wekan-board-server-env-uuid
+name: Wekan Board Server
+description: Environment variables for testing Wekan-compatible board server API
+
+values:
+  - key: baseUrl
+    value: http://localhost:8080
+    type: default
+    description: Base URL for Wekan-compatible board server
+
+  - key: boardId
+    value: YOUR_WEKAN_BOARD_ID
+    type: default
+    description: The Wekan board ID to test against
+
+  - key: wekanToken
+    value: YOUR_WEKAN_TOKEN
+    type: default
+    description: Wekan API token (Bearer token in Authorization header)
+
+  - key: listId
+    value: YOUR_LIST_ID
+    type: default
+    description: A list ID on the board
+
+  - key: targetListId
+    value: YOUR_TARGET_LIST_ID
+    type: default
+    description: A different list ID for move operations
+
+  - key: currentList
+    value: YOUR_CURRENT_LIST_ID
+    type: default
+    description: Current list ID for W6 update operations
+
+  - key: swimlaneId
+    value: YOUR_SWIMLANE_ID
+    type: default
+    description: A swimlane ID on the board
+
+  - key: cardId
+    value: YOUR_CARD_ID
+    type: default
+    description: A card ID for testing
+
+  - key: authorId
+    value: test-author
+    type: default
+    description: Author ID for card creation (required by W5)
+
+  - key: cardTitle
+    value: Test Card ${{timestamp}}
+    type: default
+    description: Title for new test cards
+
+  - key: description
+    value: This is a test description with unicode
+    type: default
+    description: Description for test cards
+
+  - key: attachmentId
+    value: YOUR_ATTACHMENT_ID
+    type: default
+    description: Attachment ID for testing
+
+  - key: fileName
+    value: test-attachment.docx
+    type: default
+    description: Filename for attachment upload
+
+  - key: fileType
+    value: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+    type: default
+    description: MIME type for attachment upload

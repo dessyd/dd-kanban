@@ -1,0 +1,24 @@
+# Postman Local Mode Resources Configuration
+# This file tells Postman where to find collections and environments in Local Mode
+
+workspace:
+  id: 98b2cb78-5794-4900-a888-af1f64f29467
+
+# Collections and environments in the postman/ directory are automatically discovered
+# by Postman Local Mode when this file is present in .postman/
+
+localResources:
+  collections:
+    - postman/collections/Trello Board Server API.yaml
+    - postman/collections/Wekan Board Server API.yaml
+  environments:
+    - postman/environments/Trello Board Server.yaml
+    - postman/environments/Wekan Board Server.yaml
+
+# Available Collections:
+# - Trello Board Server API.yaml: 16 endpoints (T1-T16) for Trello-compatible servers
+# - Wekan Board Server API.yaml: 11 endpoints (W1-W11) for Wekan-compatible servers
+#
+# Available Environments:
+# - Trello Board Server.yaml: Variables for Trello API testing
+# - Wekan Board Server.yaml: Variables for Wekan API testing
