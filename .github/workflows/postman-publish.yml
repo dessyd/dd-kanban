@@ -11,31 +11,50 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Postman CLI
-        run: curl -o- "https://dl-cli.pstmn.io/install/unix.sh" | sh
+        run: |
+          curl -o- "https://dl-cli.pstmn.io/install/unix.sh" | sh
+          echo "$HOME/.postman/bin" >> $GITHUB_PATH
+          export PATH="$HOME/.postman/bin:$PATH"
+
+      - name: Verify Postman CLI
+        run: |
+          postman --version
+          which postman
 
       - name: Log in to Postman
         run: postman login --with-api-key "$POSTMAN_API_KEY"
         env:
           POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
 
+      - name: Verify login
+        run: postman whoami
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+
       - name: Lint Trello collection
-        run: postman collection lint "postman/collections/Trello Board Server API.yaml"
+        run: postman collection lint "postman/collections/Trello Board Server API.json"
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
 
       - name: Lint Wekan collection
-        run: postman collection lint "postman/collections/Wekan Board Server API.yaml"
+        run: postman collection lint "postman/collections/Wekan Board Server API.json"
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
 
       - name: Import Trello collection to Postman
         run: |
-          postman collection import "postman/collections/Trello Board Server API.yaml" \
-            --workspace "${{ secrets.POSTMAN_WORKSPACE_ID }}"
+          postman collection import "postman/collections/Trello Board Server API.json" \
+            --workspace "${{ secrets.POSTMAN_WORKSPACE_ID }}" \
+            --yes
         env:
           POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
           POSTMAN_WORKSPACE_ID: ${{ secrets.POSTMAN_WORKSPACE_ID }}
 
       - name: Import Wekan collection to Postman
         run: |
-          postman collection import "postman/collections/Wekan Board Server API.yaml" \
-            --workspace "${{ secrets.POSTMAN_WORKSPACE_ID }}"
+          postman collection import "postman/collections/Wekan Board Server API.json" \
+            --workspace "${{ secrets.POSTMAN_WORKSPACE_ID }}" \
+            --yes
         env:
           POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
           POSTMAN_WORKSPACE_ID: ${{ secrets.POSTMAN_WORKSPACE_ID }}

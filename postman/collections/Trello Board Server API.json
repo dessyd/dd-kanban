@@ -1,0 +1,805 @@
+{
+  "info": {
+    "_postman_id": "trello-board-server-api-v3",
+    "name": "Trello Board Server API",
+    "description": "Trello-compatible Board Server API Collection (Postman v3 Format). Implements the Trello subset (16 endpoints: T1-T16) from the Board Server Interface Specification. A server implementing these endpoints allows the existing trello-provider.mjs to work unchanged.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "name": "T1 - List all lists on a board",
+      "description": "Endpoint ID: T1. Purpose: Retrieve all lists configured on a specific board. Contract Test: CT-T01, CT-T02, CT-T14, CT-T15. Behavior Requirements: Must return exactly 8 lists with names matching B3 section. List names: Spotted, Applied, Responded, Interview, Offer, Accepted, Rejected, Discarded. Error Handling: 401 Unauthorized if key/token are wrong or missing.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boards/{{boardId}}/lists",
+          "host": ["{{baseUrl}}"],
+          "path": ["boards", "{{boardId}}", "lists"]
+        },
+        "query": [
+          {
+            "key": "key",
+            "value": "{{trelloKey}}"
+          },
+          {
+            "key": "token",
+            "value": "{{trelloToken}}"
+          }
+        ]
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/boards/{{boardId}}/lists",
+              "host": ["{{baseUrl}}"],
+              "path": ["boards", "{{boardId}}", "lists"]
+            },
+            "query": [
+              {
+                "key": "key",
+                "value": "{{trelloKey}}"
+              },
+              {
+                "key": "token",
+                "value": "{{trelloToken}}"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": \"list_1\",\n    \"name\": \"Spotted\"\n  },\n  {\n    \"id\": \"list_2\",\n    \"name\": \"Applied\"\n  }\n]",
+          "_postman_previewlanguage": "json"
+        },
+        {
+          "name": "Unauthorized",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/boards/{{boardId}}/lists",
+              "host": ["{{baseUrl}}"],
+              "path": ["boards", "{{boardId}}", "lists"]
+            },
+            "query": [
+              {
+                "key": "key",
+                "value": "{{trelloKey}}"
+              },
+              {
+                "key": "token",
+                "value": "{{trelloToken}}"
+              }
+            ]
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": \"Authentication failed\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "T2 - List open cards on a board",
+      "description": "Endpoint ID: T2. Purpose: Retrieve all non-archived cards from a board. Contract Test: CT-T03, CT-T14, CT-T15. Behavior: Returns only non-archived cards, dateLastActivity is ISO 8601.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boards/{{boardId}}/cards?filter=open&card_customFieldItems=true&fields=id,name,idList,dateLastActivity,customFieldItems",
+          "host": ["{{baseUrl}}"],
+          "path": ["boards", "{{boardId}}", "cards"],
+          "query": [
+            {
+              "key": "filter",
+              "value": "open"
+            },
+            {
+              "key": "card_customFieldItems",
+              "value": "true"
+            },
+            {
+              "key": "fields",
+              "value": "id,name,idList,dateLastActivity,customFieldItems"
+            },
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/boards/{{boardId}}/cards",
+              "host": ["{{baseUrl}}"],
+              "path": ["boards", "{{boardId}}", "cards"]
+            },
+            "query": [
+              {
+                "key": "filter",
+                "value": "open"
+              },
+              {
+                "key": "card_customFieldItems",
+                "value": "true"
+              },
+              {
+                "key": "fields",
+                "value": "id,name,idList,dateLastActivity,customFieldItems"
+              },
+              {
+                "key": "key",
+                "value": "{{trelloKey}}"
+              },
+              {
+                "key": "token",
+                "value": "{{trelloToken}}"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": \"card_1\",\n    \"name\": \"#1414 - Company - Role\",\n    \"idList\": \"list_1\",\n    \"dateLastActivity\": \"2026-12-09T10:00:00.000Z\",\n    \"customFieldItems\": [\n      {\n        \"idCustomField\": \"customField_1\",\n        \"value\": {\"number\": \"109\"}\n      }\n    ]\n  }\n]",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "T3 - List cards by list (fallback)",
+      "description": "Endpoint ID: T3. Optional fallback endpoint used only if T2 fails.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/lists/{{listId}}/cards?filter=open&card_customFieldItems=true&fields=id,name,idList,dateLastActivity,customFieldItems",
+          "host": ["{{baseUrl}}"],
+          "path": ["lists", "{{listId}}", "cards"],
+          "query": [
+            {
+              "key": "filter",
+              "value": "open"
+            },
+            {
+              "key": "card_customFieldItems",
+              "value": "true"
+            },
+            {
+              "key": "fields",
+              "value": "id,name,idList,dateLastActivity,customFieldItems"
+            },
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T4 - Get specific card by ID",
+      "description": "Endpoint ID: T4. Purpose: Retrieve card details including archived status. Contract Test: CT-T04. Behavior: Archived cards MUST stay readable (B1). Error: 404 for unknown IDs.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}?fields=idList,closed",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}"],
+          "query": [
+            {
+              "key": "fields",
+              "value": "idList,closed"
+            },
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cards/{{cardId}}?fields=idList,closed",
+              "host": ["{{baseUrl}}"],
+              "path": ["cards", "{{cardId}}"],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "idList,closed"
+                },
+                {
+                  "key": "key",
+                  "value": "{{trelloKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{trelloToken}}"
+                }
+              ]
+            },
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"idList\": \"list_1\",\n  \"closed\": false\n}",
+          "_postman_previewlanguage": "json"
+        },
+        {
+          "name": "Not Found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cards/{{cardId}}?fields=idList,closed",
+              "host": ["{{baseUrl}}"],
+              "path": ["cards", "{{cardId}}"],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "idList,closed"
+                },
+                {
+                  "key": "key",
+                  "value": "{{trelloKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{trelloToken}}"
+                }
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": \"Card not found\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "T5 - Create a new card",
+      "description": "Endpoint ID: T5. Purpose: Create a new card on a specific list. Contract Test: CT-T03, CT-T14, CT-T15. Parameters travel in query string even for POST.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards?idList={{listId}}&name={{cardTitle}}&key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards"],
+          "query": [
+            {
+              "key": "idList",
+              "value": "{{listId}}"
+            },
+            {
+              "key": "name",
+              "value": "{{cardTitle}}"
+            },
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cards",
+              "host": ["{{baseUrl}}"],
+              "path": ["cards"]
+            },
+            "query": [
+              {
+                "key": "idList",
+                "value": "{{listId}}"
+              },
+              {
+                "key": "name",
+                "value": "{{cardTitle}}"
+              },
+              {
+                "key": "key",
+                "value": "{{trelloKey}}"
+              },
+              {
+                "key": "token",
+                "value": "{{trelloToken}}"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"new_card_123\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "T6 - Move card to another list",
+      "description": "Endpoint ID: T6. Purpose: Move an existing card from one list to another. Contract Test: CT-T05. dateLastActivity MUST advance on every write (B2).",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}/idList?value={{targetListId}}&key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}", "idList"],
+          "query": [
+            {
+              "key": "value",
+              "value": "{{targetListId}}"
+            },
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T7 - Set card description",
+      "description": "Endpoint ID: T7. Purpose: Replace the description text of a card. Contract Test: CT-T06. MUST accept at least 16,384 characters (B4).",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}/desc?key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}", "desc"],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"value\": \"{{description}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "T8 - Set custom field value",
+      "description": "Endpoint ID: T8. Purpose: Store a value in a custom field on a card. Contract Test: CT-T07, CT-T08. Any field ID MUST be accepted. The three PUTs for one card arrive in parallel (B6).",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}/customField/{{fieldId}}/item?key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}", "customField", "{{fieldId}}", "item"],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"value\": {\n    \"number\": \"{{fieldValue}}\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "T9 - List all labels on a board",
+      "description": "Endpoint ID: T9. Purpose: Retrieve all labels configured on a board. Contract Test: CT-T09.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boards/{{boardId}}/labels?key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["boards", "{{boardId}}", "labels"],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T10 - Create a new label",
+      "description": "Endpoint ID: T10. Purpose: Create a new label on a board. Contract Test: CT-T09. Parameters travel in query string even for POST.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/boards/{{boardId}}/labels?name={{labelName}}&color={{labelColor}}&key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["boards", "{{boardId}}", "labels"],
+          "query": [
+            {
+              "key": "name",
+              "value": "{{labelName}}"
+            },
+            {
+              "key": "color",
+              "value": "{{labelColor}}"
+            },
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T11 - Attach label to card",
+      "description": "Endpoint ID: T11. Purpose: Attach a card with a specific label. Contract Test: CT-T09. Repeat MUST succeed - idempotent.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}/idLabels?value={{labelId}}&key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}", "idLabels"],
+          "query": [
+            {
+              "key": "value",
+              "value": "{{labelId}}"
+            },
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T12 - List attachments on a card",
+      "description": "Endpoint ID: T12. Purpose: Retrieve all attachments on a card. Contract Test: CT-T10, CT-T11.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}/attachments?fields=id,name&key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}", "attachments"],
+          "query": [
+            {
+              "key": "fields",
+              "value": "id,name"
+            },
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T13 - Upload attachment to card",
+      "description": "Endpoint ID: T13. Purpose: Upload a DOCX CV file as an attachment. Contract Test: CT-T10, CT-T11. Two attachments with same filename MUST coexist.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}/attachments?key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}", "attachments"],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "{{attachmentPath}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T14 - Delete attachment from card",
+      "description": "Endpoint ID: T14. Purpose: Remove a specific attachment from a card. Contract Test: CT-T11.",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}/attachments/{{attachmentId}}?key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}", "attachments", "{{attachmentId}}"],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T15 - Archive a card",
+      "description": "Endpoint ID: T15. Purpose: Archive a card (mark as closed). Contract Test: CT-T12. Card leaves open listings but remains readable.",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}?closed=true&key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}"],
+          "query": [
+            {
+              "key": "closed",
+              "value": "true"
+            },
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T16 - Hard delete a card",
+      "description": "Endpoint ID: T16. Purpose: Permanently delete a card from the board. Contract Test: CT-T13. Card ID is never reused (B7).",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{cardId}}?key={{trelloKey}}&token={{trelloToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["cards", "{{cardId}}"],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trelloKey}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trelloToken}}"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
