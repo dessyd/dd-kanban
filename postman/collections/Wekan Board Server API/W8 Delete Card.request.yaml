@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/lists/{{listId}}/cards/{{cardId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{wekanToken}}
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"authorId": "{{authorId}}"}'
+order: 9000

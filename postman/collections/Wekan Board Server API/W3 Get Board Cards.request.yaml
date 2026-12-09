@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/cards"
+method: GET
+headers:
+  Authorization: Bearer {{wekanToken}}
+  Accept: application/json
+order: 3000

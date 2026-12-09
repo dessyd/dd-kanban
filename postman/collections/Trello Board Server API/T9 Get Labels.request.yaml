@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{baseUrl}}/boards/{{boardId}}/labels?key={{trelloKey}}&token={{trelloToken}}"
+method: GET
+headers:
+  Content-Type: application/json
+queryParams:
+  key: "{{trelloKey}}"
+  token: "{{trelloToken}}"
+order: 10000

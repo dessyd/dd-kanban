@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/cards/{{cardId}}/attachments?key={{trelloKey}}&token={{trelloToken}}"
+method: POST
+headers:
+  Content-Type: multipart/form-data
+queryParams:
+  key: "{{trelloKey}}"
+  token: "{{trelloToken}}"
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: "{{attachmentPath}}"
+order: 14000

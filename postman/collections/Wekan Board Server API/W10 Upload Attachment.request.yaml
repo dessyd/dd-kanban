@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/attachment/upload?boardId={{boardId}}&swimlaneId={{swimlaneId}}&listId={{listId}}&cardId={{cardId}}&fileName={{fileName}}&fileType={{fileType}}"
+method: POST
+headers:
+  Authorization: Bearer {{wekanToken}}
+  Content-Type: "{{fileType}}"
+queryParams:
+  boardId: "{{boardId}}"
+  swimlaneId: "{{swimlaneId}}"
+  listId: "{{listId}}"
+  cardId: "{{cardId}}"
+  fileName: "{{fileName}}"
+  fileType: "{{fileType}}"
+order: 11000

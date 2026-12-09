@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/lists/{{listId}}/cards"
+method: POST
+headers:
+  Authorization: Bearer {{wekanToken}}
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"title": "{{cardTitle}}", "authorId": "{{authorId}}", "swimlaneId": "{{swimlaneId}}"}'
+order: 5000

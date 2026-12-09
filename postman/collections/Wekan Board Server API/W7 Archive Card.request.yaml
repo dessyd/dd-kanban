@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/lists/{{listId}}/cards/{{cardId}}/archive"
+method: POST
+headers:
+  Authorization: Bearer {{wekanToken}}
+  Accept: application/json
+order: 8000

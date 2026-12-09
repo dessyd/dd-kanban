@@ -7,8 +7,8 @@ values:
     value: YOUR_WEKAN_BOARD_ID
     description: The Wekan board ID to test against
   - key: wekanToken
+    value: YOUR_WEKAN_TOKEN
     description: Wekan API token (Bearer token in Authorization header)
-    secret: true
   - key: listId
     value: YOUR_LIST_ID
     description: A list ID on the board

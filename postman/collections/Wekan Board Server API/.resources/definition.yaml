@@ -1,0 +1,4 @@
+$kind: collection
+description: |-
+  Wekan subset API endpoints for the board server as defined in the interface specification.
+  Contains all 11 Wekan endpoints (W1-W11) with contract validation tests.

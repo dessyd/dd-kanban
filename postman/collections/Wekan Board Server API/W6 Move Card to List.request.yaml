@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/lists/{{currentList}}/cards/{{cardId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{wekanToken}}
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"listId": "{{targetListId}}"}'
+order: 7000

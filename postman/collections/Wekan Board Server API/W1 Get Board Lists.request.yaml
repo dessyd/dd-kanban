@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/lists"
+method: GET
+headers:
+  Authorization: Bearer {{wekanToken}}
+  Accept: application/json
+order: 1000

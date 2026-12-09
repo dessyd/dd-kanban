@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/boards/{{boardId}}/swimlanes"
+method: GET
+headers:
+  Authorization: Bearer {{wekanToken}}
+  Accept: application/json
+order: 2000

@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/attachment/list/{{boardId}}/{{swimlaneId}}/{{listId}}/{{cardId}}"
+method: GET
+headers:
+  Authorization: Bearer {{wekanToken}}
+  Accept: application/json
+order: 10000

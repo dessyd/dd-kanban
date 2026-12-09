@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{baseUrl}}/cards/{{cardId}}?key={{trelloKey}}&token={{trelloToken}}"
+method: DELETE
+headers:
+  Content-Type: application/json
+queryParams:
+  key: "{{trelloKey}}"
+  token: "{{trelloToken}}"
+order: 17000

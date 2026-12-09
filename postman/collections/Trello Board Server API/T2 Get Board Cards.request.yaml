@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/boards/{{boardId}}/cards?filter=open&card_customFieldItems=true&fields=id,name,idList,dateLastActivity,customFieldItems&key={{trelloKey}}&token={{trelloToken}}"
+method: GET
+headers:
+  Content-Type: application/json
+queryParams:
+  filter: open
+  card_customFieldItems: "true"
+  fields: id,name,idList,dateLastActivity,customFieldItems
+  key: "{{trelloKey}}"
+  token: "{{trelloToken}}"
+order: 2000
