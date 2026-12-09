@@ -1,0 +1,999 @@
+openapi: 3.1.0
+info:
+  _postman_id: wekan-board-server-api
+  name: Wekan Board Server API
+  description: |
+    **Wekan-compatible Board Server API Collection**
+    
+    This collection implements the **Wekan subset (11 endpoints: W1-W11)** from the Board Server Interface Specification.
+    
+    A server implementing these endpoints allows the existing `wekan-provider.mjs` to work unchanged, making it a drop-in
+    replacement for a real Wekan instance for career-ops synchronization.
+    
+    **Authentication:** Every request MUST include `Authorization: Bearer <token>` header and `Accept: application/json` header.
+    The token is minted out of band (the providers never call a login endpoint).
+    
+    **Content-Type:** For most requests, use `application/json`. For W10 (attachment upload), use the file's MIME type.
+    
+    **Responses:**
+    - All `2xx` responses MUST have valid JSON bodies
+    - All errors MUST have JSON bodies with at least one of: `error`, `message`, `reason`, `code`
+    - Error responses must NEVER be HTML (the provider reports HTML as "a proxy or firewall is blocking API clients")
+    
+    **Reference:** [Board Server Interface Specification](../../docs/board-server-interface-spec.md)
+    
+    **Prerequisites:**
+    - A board with 8 lists: 🔍 Spotted, 📤 Applied, 📩 Responded, 📞 Interview, 🤝 Offer, ✅ Accepted, ❌ Rejected, 🗑️ Discarded
+    - At least 1 swimlane
+    - Valid Wekan bearer token
+  schema: https://schema.getpostman.com/json/collection/v2.1.0/collection.json
+  version: 1.0.0
+
+servers:
+  - url: "{{baseUrl}}"
+
+paths:
+  /api/boards/{{boardId}}/lists:
+    get:
+      tags: [Lists]
+      summary: W1 - List all lists on a board
+      description: |
+        **Endpoint ID:** W1
+        
+        **Purpose:** Retrieve all lists (columns) configured on a specific board.
+        
+        **Contract Test:** CT-W01, CT-W02
+        
+        **Request:**
+        - Method: GET
+        - URL: `/api/boards/{board}/lists`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+        
+        **Response:**
+        - Status: `200 OK`
+        - Body: Array of list objects
+        
+        **List Object:**
+        ```json
+        {
+          "_id": "list_123",
+          "title": "🔍 Spotted"
+        }
+        ```
+        
+        **Behavior Requirements:**
+        - Must return exactly 8 lists with names matching B3 section
+        - List names: 🔍 Spotted, 📤 Applied, 📩 Responded, 📞 Interview, 🤝 Offer, ✅ Accepted, ❌ Rejected, 🗑️ Discarded
+        - Matching is case-insensitive with emoji-less fallback
+        - All text is UTF-8 (supports emoji, accents, special characters)
+        
+        **Error Handling:**
+        - `401 Unauthorized` with JSON body if token is wrong or missing (CT-W01)
+        - All errors return JSON, never HTML (CT-W15)
+        
+        **Note:** This endpoint is called during every sync to map statuses to lists.
+      operationId: listBoardLists
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{boardId}}"
+      responses:
+        '200':
+          description: Array of board lists
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      description: Unique list identifier
+                    title:
+                      type: string
+                      description: List name (e.g., "🔍 Spotted")
+        '401':
+          description: Authentication failed (JSON body)
+
+  /api/boards/{{boardId}}/swimlanes:
+    get:
+      tags: [Swimlanes]
+      summary: W2 - List all swimlanes on a board
+      description: |
+        **Endpoint ID:** W2
+        
+        **Purpose:** Retrieve all swimlanes configured on a specific board.
+        
+        **Contract Test:** CT-W02
+        
+        **Request:**
+        - Method: GET
+        - URL: `/api/boards/{board}/swimlanes`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+        
+        **Response:**
+        - Status: `200 OK`
+        - Body: Array of swimlane objects
+        
+        **Swimlane Object:**
+        ```json
+        {
+          "_id": "swimlane_123"
+        }
+        ```
+        
+        **Behavior Requirements:**
+        - Must return **at least one swimlane**
+        - Called only when no swimlane ID is configured
+        - The first swimlane in the array is used as default
+        
+        **Error Handling:**
+        - `401 Unauthorized` with JSON body if token is wrong or missing
+        
+        **Note:** Swimlanes are a Wekan-specific concept for organizing cards horizontally.
+      operationId: listSwimlanes
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{boardId}}"
+      responses:
+        '200':
+          description: Array of swimlanes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      description: Unique swimlane identifier
+        '401':
+          description: Authentication failed (JSON body)
+
+  /api/boards/{{boardId}}/cards:
+    get:
+      tags: [Cards]
+      summary: W3 - List all active (non-archived) cards on a board
+      description: |
+        **Endpoint ID:** W3
+        
+        **Purpose:** Retrieve all active (non-archived) cards from a board.
+        
+        **Contract Test:** CT-W04, CT-W09
+        
+        **Request:**
+        - Method: GET
+        - URL: `/api/boards/{board}/cards`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+        
+        **Response:**
+        - Status: `200 OK`
+        - Body: Array of card objects
+        
+        **Card Object:**
+        ```json
+        {
+          "_id": "card_123",
+          "title": "#1414 - Company - Role",
+          "listId": "list_456",
+          "swimlaneId": "swimlane_789",
+          "dateLastActivity": "2026-12-09T10:00:00.000Z",
+          "boardId": "board_123"  // optional but recommended
+        }
+        ```
+        
+        **Behavior Requirements:**
+        - Returns only **active (non-archived) cards** (B1)
+        - Each card has: `_id`, `title`, `listId`, `swimlaneId`, `dateLastActivity`
+        - `boardId` in response is welcome (helps with E2E-11)
+        - `dateLastActivity` is ISO 8601 string
+        - Archived cards are **NOT** included (use W4 to read archived cards)
+        
+        **Error Handling:**
+        - `401 Unauthorized` with JSON body if token is wrong or missing
+        
+        **Note:** This is the primary endpoint for pulling card state. Archived cards must be read via W4.
+      operationId: listActiveCards
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{boardId}}"
+      responses:
+        '200':
+          description: Array of active cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      description: Unique card identifier
+                    title:
+                      type: string
+                      description: Card title
+                    listId:
+                      type: string
+                      description: List identifier
+                    swimlaneId:
+                      type: string
+                      description: Swimlane identifier
+                    dateLastActivity:
+                      type: string
+                      format: date-time
+                      description: ISO 8601 timestamp of last activity
+                    boardId:
+                      type: string
+                      description: Board identifier (optional)
+        '401':
+          description: Authentication failed (JSON body)
+
+  /api/cards/{{cardId}}:
+    get:
+      tags: [Cards]
+      summary: W4 - Get a specific card by ID
+      description: |
+        **Endpoint ID:** W4
+        
+        **Purpose:** Retrieve detailed information about a specific card, including its archived status.
+        
+        **Contract Test:** CT-W05
+        
+        **Request:**
+        - Method: GET
+        - URL: `/api/cards/{card}`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+        
+        **Response:**
+        - Status: `200 OK` for existing cards
+        - Status: `404 Not Found` for unknown cards
+        - Body: Card details object
+        - Headers: May include `ETag: "<revision>"` for optimistic concurrency
+        
+        **Card Details Object:**
+        ```json
+        {
+          "listId": "list_123",
+          "swimlaneId": "swimlane_456",
+          "archived": false,
+          "boardId": "board_789"  // optional but recommended
+        }
+        ```
+        
+        **Behavior Requirements:**
+        - **Archived cards MUST stay readable** (B1)
+        - For unknown card IDs: return `404`
+        - If a card belongs to a different board, it SHOULD carry its `boardId`
+        - If `ETag` header is sent, it changes after each write (CT-W05)
+        - The provider treats a card with different `boardId` as missing
+        
+        **ETag Handling:**
+        - Optional but recommended for optimistic concurrency control
+        - If sent, drives W6 (update) behavior
+        - W6 must use `If-Match` header with the ETag value
+        
+        **Error Handling:**
+        - `404 Not Found` for unknown card IDs (JSON body)
+        - `401 Unauthorized` with JSON body for authentication failures
+        
+        **Note:** This is critical for tracking card state. The ETag enables safe concurrent updates.
+      operationId: getCard
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{cardId}}"
+      responses:
+        '200':
+          description: Card details
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Card revision for optimistic concurrency control
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  listId:
+                    type: string
+                    description: List identifier
+                  swimlaneId:
+                    type: string
+                    description: Swimlane identifier
+                  archived:
+                    type: boolean
+                    description: Whether the card is archived
+                  boardId:
+                    type: string
+                    description: Board identifier (optional but recommended)
+        '404':
+          description: Card not found (JSON body)
+
+  /api/boards/{{boardId}}/lists/{{listId}}/cards:
+    post:
+      tags: [Cards]
+      summary: W5 - Create a new card
+      description: |
+        **Endpoint ID:** W5
+        
+        **Purpose:** Create a new card in a specific list and swimlane.
+        
+        **Contract Test:** CT-W03
+        
+        **Request:**
+        - Method: POST
+        - URL: `/api/boards/{board}/lists/{list}/cards`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+          - `Content-Type: application/json`
+        - Body: JSON with card creation parameters
+        
+        **Request Body:**
+        ```json
+        {
+          "title": "Card Title",
+          "authorId": "author_123",
+          "swimlaneId": "swimlane_456"
+        }
+        ```
+        
+        **Response:**
+        - Status: `200 OK`
+        - Body: New card ID object
+        
+        **Response Object:**
+        ```json
+        {
+          "_id": "new_card_123"
+        }
+        ```
+        
+        **Behavior Requirements:**
+        - Returns the new card's `_id`
+        - **Missing `title`, `authorId`, or `swimlaneId` MUST return `400`** (CT-W03)
+        - The created card should appear in W3 listing
+        
+        **Error Handling:**
+        - `400 Bad Request` for missing required fields (JSON body)
+        - `401 Unauthorized` with JSON body for authentication failures
+        
+        **Note:** All three fields are required. The `authorId` and `swimlaneId` are Wekan-specific.
+      operationId: createCard
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{boardId}}"
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{listId}}"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - authorId
+                - swimlaneId
+              properties:
+                title:
+                  type: string
+                  description: Card title (e.g., "#1414 - Company - Role")
+                  default: "{{cardTitle}}"
+                authorId:
+                  type: string
+                  description: Author identifier
+                  default: "{{authorId}}"
+                swimlaneId:
+                  type: string
+                  description: Swimlane identifier
+                  default: "{{swimlaneId}}"
+      responses:
+        '200':
+          description: Card created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  _id:
+                    type: string
+                    description: The new card identifier
+        '400':
+          description: Missing required fields (JSON body)
+        '401':
+          description: Authentication failed (JSON body)
+
+  /api/boards/{{boardId}}/lists/{{currentList}}/cards/{{cardId}}:
+    put:
+      tags: [Cards]
+      summary: W6 - Update a card (description or move)
+      description: |
+        **Endpoint ID:** W6
+        
+        **Purpose:** Update a card's description or move it to a different list.
+        
+        **Contract Test:** CT-W06, CT-W07, CT-W08, CT-W09
+        
+        **Request:**
+        - Method: PUT
+        - URL: `/api/boards/{board}/lists/{currentList}/cards/{card}`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+          - `Content-Type: application/json`
+          - `If-Match: "<ETag>"` (required if W4 sent an ETag)
+        - Body: JSON with update parameters
+        
+        **URL Requirements:**
+        - The `{currentList}` in the URL **MUST be the card's current list**
+        - If wrong list in URL: return `404` (CT-W08)
+        
+        **Request Body (Update Description):**
+        ```json
+        {
+          "description": "New description text..."
+        }
+        ```
+        
+        **Request Body (Move Card):**
+        ```json
+        {
+          "listId": "new_list_123"
+        }
+        ```
+        
+        **Response:**
+        - Status: `200 OK` on success
+        - Status: `412 Precondition Failed` if `If-Match` header is stale (CT-W07)
+        - Status: `428 Precondition Required` if `If-Match` header is missing and server sends ETags
+        - Body: JSON object
+        
+        **Behavior Requirements:**
+        - If W4 sent an ETag, W6 MUST use `If-Match` header (CT-W06)
+        - Stale ETag returns `412` (CT-W07)
+        - Provider re-reads and retries **once** on 412
+        - Writing without ETag header must work if server sends no ETag
+        - `dateLastActivity` advances on every write (B2, CT-W09)
+        - Concurrent updates on different cards do not interfere (B6)
+        
+        **Description Requirements:**
+        - MUST accept at least 16,384 characters (B4)
+        - Text round-trips exactly (Unicode, newlines, markdown)
+        
+        **Error Handling:**
+        - `404 Not Found` for unknown cards or wrong list in URL (JSON body)
+        - `412 Precondition Failed` for stale ETags (JSON body)
+        - `428 Precondition Required` for missing If-Match when ETags are used
+        - `401 Unauthorized` with JSON body for authentication failures
+        
+        **Note:** This endpoint handles both description updates and card moves based on the request body.
+      operationId: updateCard
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{boardId}}"
+        - name: currentList
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{listId}}"
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{cardId}}"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                listId:
+                  type: string
+                  description: New list ID for moving the card
+                description:
+                  type: string
+                  description: New description text (up to 16,384 characters)
+      responses:
+        '200':
+          description: Card updated
+        '404':
+          description: Card not found or wrong list in URL (JSON body)
+        '412':
+          description: Stale ETag - card unchanged (JSON body)
+        '428':
+          description: Precondition Required - If-Match header missing (JSON body)
+        '401':
+          description: Authentication failed (JSON body)
+
+  /api/boards/{{boardId}}/lists/{{listId}}/cards/{{cardId}}/archive:
+    post:
+      tags: [Cards]
+      summary: W7 - Archive a card
+      description: |
+        **Endpoint ID:** W7
+        
+        **Purpose:** Archive a card (mark as archived). The card leaves active listings but remains readable.
+        
+        **Contract Test:** CT-W13
+        
+        **Request:**
+        - Method: POST
+        - URL: `/api/boards/{board}/lists/{list}/cards/{card}/archive`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+        
+        **Response:**
+        - Status: `200 OK`
+        - Body: JSON object
+        
+        **Behavior Requirements:**
+        - After archiving, card is **absent from W3** (active listing) (B1)
+        - After archiving, card is **still readable via W4** with `archived: true` (B1, CT-W13)
+        - `dateLastActivity` advances on archive (B2)
+        - A Discarded card is archived after 7 days
+        
+        **Error Handling:**
+        - `404 Not Found` for unknown cards (JSON body)
+        - `401 Unauthorized` with JSON body for authentication failures
+        
+        **Note:** This is used for Discarded cards after 7 days. The next sync run must not recreate the card.
+      operationId: archiveCard
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{boardId}}"
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{listId}}"
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{cardId}}"
+      responses:
+        '200':
+          description: Card archived
+        '404':
+          description: Card not found (JSON body)
+        '401':
+          description: Authentication failed (JSON body)
+
+  /api/boards/{{boardId}}/lists/{{listId}}/cards/{{cardId}}:
+    delete:
+      tags: [Cards]
+      summary: W8 - Hard delete a card
+      description: |
+        **Endpoint ID:** W8
+        
+        **Purpose:** Permanently delete a card from the board.
+        
+        **Contract Test:** CT-W14
+        
+        **Request:**
+        - Method: DELETE
+        - URL: `/api/boards/{board}/lists/{list}/cards/{card}`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+          - `Content-Type: application/json`
+        - Body: JSON with authorId
+        
+        **Request Body:**
+        ```json
+        {
+          "authorId": "author_123"
+        }
+        ```
+        
+        **Response:**
+        - Status: `200 OK`
+        - Body: JSON object
+        
+        **Behavior Requirements:**
+        - **DELETE carries a JSON body** with `authorId` (CT-W14)
+        - **Missing `authorId` MUST return `400`** (CT-W14)
+        - After deletion, W4 returns `404` for the card (CT-W14)
+        - Card ID is never reused (B7)
+        
+        **Error Handling:**
+        - `400 Bad Request` for missing authorId (JSON body)
+        - `404 Not Found` for unknown cards (JSON body)
+        - `401 Unauthorized` with JSON body for authentication failures
+        
+        **Note:** This is used for duplicate cleanup. The authorId is required for audit purposes.
+      operationId: deleteCard
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{boardId}}"
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{listId}}"
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{cardId}}"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - authorId
+              properties:
+                authorId:
+                  type: string
+                  description: Author identifier for the deletion (required)
+                  default: "{{authorId}}"
+      responses:
+        '200':
+          description: Card deleted
+        '400':
+          description: Missing authorId (JSON body)
+        '404':
+          description: Card not found (JSON body)
+        '401':
+          description: Authentication failed (JSON body)
+
+  /api/attachment/list/{{boardId}}/{{swimlaneId}}/{{listId}}/{{cardId}}:
+    get:
+      tags: [Attachments]
+      summary: W9 - List attachments on a card
+      description: |
+        **Endpoint ID:** W9
+        
+        **Purpose:** Retrieve all attachments (CV DOCX files) attached to a specific card.
+        
+        **Contract Test:** CT-W10, CT-W12
+        
+        **Request:**
+        - Method: GET
+        - URL: `/api/attachment/list/{board}/{swimlane}/{list}/{card}`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+        
+        **URL Requirements:**
+        - The path **MUST match the card's current placement**
+        - If swimlane or list is wrong: return empty list
+        
+        **Response:**
+        - Status: `200 OK`
+        - Body: Attachment list object
+        
+        **Response Object:**
+        ```json
+        {
+          "attachments": [
+            {
+              "attachmentId": "att_123",
+              "fileName": "CV_Doe.docx"
+            }
+          ]
+        }
+        ```
+        
+        **Behavior Requirements:**
+        - Returns attachments only if path matches card's current placement
+        - Soft-deleted attachments are **NOT listed**
+        - Each card should have at most one live CV attachment
+        
+        **Error Handling:**
+        - Returns empty list for wrong placement
+        - `404 Not Found` for unknown resources (JSON body)
+        - `401 Unauthorized` with JSON body for authentication failures
+        
+        **Note:** The path structure includes board, swimlane, list, and card IDs.
+      operationId: listAttachments
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{boardId}}"
+        - name: swimlaneId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{swimlaneId}}"
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{listId}}"
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{cardId}}"
+      responses:
+        '200':
+          description: Attachment list
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - attachments
+                properties:
+                  attachments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        attachmentId:
+                          type: string
+                          description: Unique attachment identifier
+                        fileName:
+                          type: string
+                          description: Attachment filename
+        '404':
+          description: Resource not found (JSON body)
+        '401':
+          description: Authentication failed (JSON body)
+
+  /api/attachment/upload:
+    post:
+      tags: [Attachments]
+      summary: W10 - Upload a new attachment to a card
+      description: |
+        **Endpoint ID:** W10
+        
+        **Purpose:** Upload a new DOCX CV file as an attachment to a specific card.
+        
+        **Contract Test:** CT-W10, CT-W11, CT-W12
+        
+        **Request:**
+        - Method: POST
+        - URL: `/api/attachment/upload`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+          - `Content-Type: {fileType}` (NOT application/json)
+        - Query Parameters:
+          - `boardId` (required)
+          - `swimlaneId` (required)
+          - `listId` (required)
+          - `cardId` (required)
+          - `fileName` (required)
+          - `fileType` (required)
+        - Body: **Raw file bytes** (NOT JSON)
+        
+        **Query Parameters:**
+        - `boardId`: Board identifier
+        - `swimlaneId`: Swimlane identifier
+        - `listId`: List identifier
+        - `cardId`: Card identifier
+        - `fileName`: Filename (e.g., "CV_Doe.docx")
+        - `fileType`: MIME type (e.g., "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        
+        **Response:**
+        - Status: `200 OK`
+        - Body: Attachment ID object
+        
+        **Response Object:**
+        ```json
+        {
+          "attachmentId": "new_att_123"
+        }
+        ```
+        
+        **Behavior Requirements:**
+        - **Content-Type MUST be the file type, never JSON** (CT-W11)
+        - **Body is raw file bytes, not JSON** (CT-W11)
+        - **Same file name twice on one card MUST coexist** (B5, CT-W12)
+        - Accepts files of at least 5 MB (B5)
+        - Missing parameter returns `400` (JSON body)
+        
+        **Error Handling:**
+        - `400 Bad Request` for missing parameters or JSON content type (JSON body)
+        - `401 Unauthorized` with JSON body for authentication failures
+        
+        **Note:**
+        - This is a **raw file upload**, not a JSON request
+        - When regenerating CVs, upload new file first, then delete old one
+      operationId: uploadAttachment
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: boardId
+          in: query
+          required: true
+          schema:
+            type: string
+            default: "{{boardId}}"
+        - name: swimlaneId
+          in: query
+          required: true
+          schema:
+            type: string
+            default: "{{swimlaneId}}"
+        - name: listId
+          in: query
+          required: true
+          schema:
+            type: string
+            default: "{{listId}}"
+        - name: cardId
+          in: query
+          required: true
+          schema:
+            type: string
+            default: "{{cardId}}"
+        - name: fileName
+          in: query
+          required: true
+          schema:
+            type: string
+            default: "test.docx"
+        - name: fileType
+          in: query
+          required: true
+          schema:
+            type: string
+            default: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      requestBody:
+        required: true
+        content:
+          '*/*':
+            schema:
+              type: string
+              format: binary
+              description: Raw DOCX file content for CV upload
+      responses:
+        '200':
+          description: Attachment uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  attachmentId:
+                    type: string
+                    description: The new attachment identifier
+        '400':
+          description: Missing parameter or JSON content type (JSON body)
+        '401':
+          description: Authentication failed (JSON body)
+
+  /api/attachment/delete/{{attachmentId}}:
+    delete:
+      tags: [Attachments]
+      summary: W11 - Soft delete an attachment
+      description: |
+        **Endpoint ID:** W11
+        
+        **Purpose:** Soft delete an attachment (mark as deleted, not permanently removed).
+        
+        **Contract Test:** CT-W12
+        
+        **Request:**
+        - Method: DELETE
+        - URL: `/api/attachment/delete/{attachmentId}`
+        - Headers:
+          - `Authorization: Bearer {{token}}`
+          - `Accept: application/json`
+        
+        **Response:**
+        - Status: `200 OK`
+        - Body: JSON object
+        
+        **Behavior Requirements:**
+        - Soft-deleted attachments are **NOT listed by W9**
+        - The attachment is not permanently removed
+        - Only the specified attachment is affected
+        
+        **Error Handling:**
+        - `404 Not Found` for unknown attachment IDs (JSON body)
+        - `401 Unauthorized` with JSON body for authentication failures
+        
+        **Note:**
+        - This is a soft delete, not a hard delete
+        - When regenerating CVs: upload new (W10) → delete old (W11)
+        - Only the first attachment is gone from W9 after deletion (CT-W12)
+      operationId: deleteAttachment
+      security:
+        - WekanAuth: []
+      parameters:
+        - name: attachmentId
+          in: path
+          required: true
+          schema:
+            type: string
+            default: "{{attachmentId}}"
+      responses:
+        '200':
+          description: Attachment soft-deleted
+        '404':
+          description: Attachment not found (JSON body)
+        '401':
+          description: Authentication failed (JSON body)
+
+components:
+  securitySchemes:
+    WekanAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Wekan API Bearer token from environment variable

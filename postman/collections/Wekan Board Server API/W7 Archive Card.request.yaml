@@ -1,9 +1,0 @@
-$kind: 'http-request'
-method: 'POST'
-url: '{{baseUrl}}/api/boards/{{boardId}}/lists/{{listId}}/cards/{{cardId}}/archive'
-order: 8000
-headers:
-  - key: 'Authorization'
-    value: 'Bearer {{wekanToken}}'
-  - key: 'Accept'
-    value: 'application/json'

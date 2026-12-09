@@ -1,7 +1,0 @@
-$kind: collection
-name: Trello Board Server API
-description: >-
-  Trello subset API endpoints for the board server as defined in the interface
-  specification.
-
-  Contains all 16 Trello endpoints (T1-T16) with contract validation tests.
