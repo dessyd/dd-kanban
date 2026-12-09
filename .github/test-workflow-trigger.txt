@@ -1,0 +1,3 @@
+Test trigger file for GitHub Actions workflow
+Created to test postman-publish.yml
+Delete this file after verifying workflow execution
