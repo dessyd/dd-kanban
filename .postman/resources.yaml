@@ -15,6 +15,7 @@ localResources:
     - ../postman/environments/Trello Board Server.environment.yaml
     - ../postman/environments/Wekan Board Server.environment.yaml
   specs:
+    - ../postman/specs/trello-board-server-openapi.yaml
     - ../postman/specs/wekan-board-server-openapi.yaml
 
 # Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
@@ -30,4 +31,5 @@ cloudResources:
     ../postman/environments/Wekan Board Server.environment.yaml: 47101688-3fda45e2-3191-4e7f-a461-4f3087b60936
 resourceNameMappings:
   specs:
+    - ../postman/specs/trello-board-server-openapi.yaml: trello-board-server-openapi.yaml
     - ../postman/specs/wekan-board-server-openapi.yaml: wekan-board-server-openapi.yaml

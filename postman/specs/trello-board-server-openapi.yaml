@@ -648,7 +648,7 @@ components:
           description: Unique label identifier
         name:
           type: string
-          description: Label name (e.g., "Score: 4/5")
+          description: 'Label name (e.g., "Score: 4/5")'
         color:
           type: string
           enum: [green, yellow, orange, red, blue, purple, pink, black, gray, lime, sky, null]
