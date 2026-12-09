@@ -26,6 +26,7 @@ cloudResources:
     ../postman/collections/Trello Board Server API: 47101688-e28cf975-e32f-4430-8cea-b978332f14ee
     ../postman/collections/Wekan Board Server API: 47101688-59a4f158-0f7c-4981-9f4c-6d7d9181b76f
   environments:
+    ../postman/environments/Trello Board Server.environment.yaml: 47101688-e1619e4a-12dd-4463-ae28-cb89a4026668
     ../postman/environments/Wekan Board Server.environment.yaml: 47101688-3fda45e2-3191-4e7f-a461-4f3087b60936
 resourceNameMappings:
   specs:
