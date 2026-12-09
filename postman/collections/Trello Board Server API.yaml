@@ -1,9 +1,8 @@
-openapi: 3.1.0
 info:
-  _postman_id: trello-board-server-api
+  _postman_id: trello-board-server-api-v3
   name: Trello Board Server API
   description: |
-    **Trello-compatible Board Server API Collection**
+    **Trello-compatible Board Server API Collection (Postman v3 Format)**
     
     This collection implements the **Trello subset (16 endpoints: T1-T16)** from the Board Server Interface Specification.
     
@@ -27,1172 +26,776 @@ info:
   schema: https://schema.getpostman.com/json/collection/v2.1.0/collection.json
   version: 1.0.0
 
-servers:
-  - url: "{{baseUrl}}"
-
-paths:
-  /boards/{{boardId}}/lists:
-    get:
-      tags: [Lists]
-      summary: T1 - List all lists on a board
-      description: |
-        **Endpoint ID:** T1
-        
-        **Purpose:** Retrieve all lists configured on a specific board.
-        
-        **Contract Test:** CT-T01, CT-T02, CT-T14, CT-T15
-        
-        **Request:**
-        - Method: GET
-        - URL: `/boards/{board}/lists`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: Array of list objects
-        - Each list has: `id` (string), `name` (string)
-        
-        **Behavior Requirements:**
-        - Must return exactly 8 lists with names matching B3 section
-        - List names: 🔍 Spotted, 📤 Applied, 📩 Responded, 📞 Interview, 🤝 Offer, ✅ Accepted, ❌ Rejected, 🗑️ Discarded
-        - Matching is case-insensitive with emoji-less fallback
-        - All text is UTF-8 (supports emoji, accents, special characters)
-        
-        **Error Handling:**
-        - `401 Unauthorized` if key/token are wrong or missing
-        - Response body must be valid JSON
-        
-        **Note:** This endpoint is called during every sync to map statuses to lists.
-      operationId: listBoardLists
-      parameters:
-        - name: boardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{boardId}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Array of board lists
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      description: Unique list identifier
-                    name:
-                      type: string
-                      description: List name (e.g., "🔍 Spotted")
-        '401':
-          description: Authentication failed
-
-  /boards/{{boardId}}/cards:
-    get:
-      tags: [Cards]
-      summary: T2 - List open (non-archived) cards on a board
-      description: |
-        **Endpoint ID:** T2
-        
-        **Purpose:** Retrieve all non-archived cards from a board with their current state.
-        
-        **Contract Test:** CT-T03, CT-T14, CT-T15
-        
-        **Request:**
-        - Method: GET
-        - URL: `/boards/{board}/cards`
-        - Query Parameters:
-          - `filter=open` - Only return non-archived cards
-          - `card_customFieldItems=true` - Include custom field values
-          - `fields=id,name,idList,dateLastActivity,customFieldItems` - Select specific fields
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: Array of card objects
-        - Each card has: `id`, `name`, `idList`, `dateLastActivity`, `customFieldItems`
-        
-        **Card Object Structure:**
-        ```json
-        {
-          "id": "card_123",
-          "name": "#1414 - Company - Role",
-          "idList": "list_456",
-          "dateLastActivity": "2026-12-09T10:00:00.000Z",
-          "customFieldItems": [
+item:
+  - name: T1 - List all lists on a board
+    description: |
+      **Endpoint ID:** T1
+      
+      **Purpose:** Retrieve all lists configured on a specific board.
+      
+      **Contract Test:** CT-T01, CT-T02, CT-T14, CT-T15
+      
+      **Behavior Requirements:**
+      - Must return exactly 8 lists with names matching B3 section
+      - List names: 🔍 Spotted, 📤 Applied, 📩 Responded, 📞 Interview, 🤝 Offer, ✅ Accepted, ❌ Rejected, 🗑️ Discarded
+      - Matching is case-insensitive with emoji-less fallback
+      - All text is UTF-8 (supports emoji, accents, special characters)
+      
+      **Error Handling:**
+      - `401 Unauthorized` if key/token are wrong or missing
+      - Response body must be valid JSON
+      
+      **Note:** This endpoint is called during every sync to map statuses to lists.
+    request:
+      method: GET
+      url: "{{baseUrl}}/boards/{{boardId}}/lists"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: GET
+          url: "{{baseUrl}}/boards/{{boardId}}/lists"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+        body: |
+          [
             {
-              "idCustomField": "customField_1",
-              "value": {"number": "109"}
+              "id": "list_1",
+              "name": "🔍 Spotted"
+            },
+            {
+              "id": "list_2",
+              "name": "📤 Applied"
             }
           ]
-        }
-        ```
-        
-        **Behavior Requirements:**
-        - Must return only non-archived cards (B1)
-        - `dateLastActivity` is ISO 8601 string
-        - `customFieldItems` contains structured field values
-        - Extra fields in response are acceptable
-        - The `fields` parameter may be ignored by server
-        
-        **Error Handling:**
-        - `401 Unauthorized` if authentication fails
-        
-        **Note:** This is the primary endpoint for pulling card state. T3 is a fallback.
-      operationId: listOpenCards
-      parameters:
-        - name: boardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{boardId}}"
-        - name: filter
-          in: query
-          schema:
-            type: string
-            default: open
-        - name: card_customFieldItems
-          in: query
-          schema:
-            type: boolean
-            default: true
-        - name: fields
-          in: query
-          schema:
-            type: string
-            default: id,name,idList,dateLastActivity,customFieldItems
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Array of open cards
-
-  /lists/{{listId}}/cards:
-    get:
-      tags: [Cards]
-      summary: T3 - List cards on a specific list (fallback)
-      description: |
-        **Endpoint ID:** T3
-        
-        **Purpose:** Optional fallback endpoint used only if T2 fails.
-        
-        **Request:**
-        - Method: GET
-        - URL: `/lists/{list}/cards`
-        - Query Parameters: Same as T2 (`filter=open`, `card_customFieldItems=true`, `fields=...`)
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: Array of card objects (same format as T2)
-        
-        **Behavior Requirements:**
-        - Cards without `idList` are accepted
-        - This endpoint is only used as a fallback
-        
-        **Error Handling:**
-        - `401 Unauthorized` if authentication fails
-      operationId: listCardsByList
-      parameters:
-        - name: listId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{listId}}"
-        - name: filter
-          in: query
-          schema:
-            type: string
-            default: open
-        - name: card_customFieldItems
-          in: query
-          schema:
-            type: boolean
-            default: true
-        - name: fields
-          in: query
-          schema:
-            type: string
-            default: id,name,idList,dateLastActivity,customFieldItems
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Array of cards on the list
-
-  /cards/{{cardId}}:
-    get:
-      tags: [Cards]
-      summary: T4 - Get a specific card by ID
-      description: |
-        **Endpoint ID:** T4
-        
-        **Purpose:** Retrieve detailed information about a specific card, including its archived status.
-        
-        **Contract Test:** CT-T04
-        
-        **Request:**
-        - Method: GET
-        - URL: `/cards/{id}`
-        - Query Parameters: `fields=idList,closed`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        
-        **Response:**
-        - Status: `200 OK` for existing cards
-        - Status: `404 Not Found` for unknown cards
-        - Body: Card details object
-        - Fields: `idList` (string), `closed` (boolean)
-        
-        **Card Details Object:**
-        ```json
-        {
-          "idList": "list_123",
-          "closed": false
-        }
-        ```
-        
-        **Behavior Requirements:**
-        - **Archived cards MUST stay readable** (B1)
-        - For archived cards: `closed: true`
-        - For unknown cards: `404` status
-        - Any non-2xx response is treated as "card missing" by the provider
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** This is critical for tracking card state. Archived cards (Discarded after 7 days)
-        must remain readable to prevent recreation.
-      operationId: getCard
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: fields
-          in: query
-          schema:
-            type: string
-            default: idList,closed
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Card details
-        '404':
-          description: Card not found
-    put:
-      tags: [Cards]
-      summary: T15 - Archive a card
-      description: |
-        **Endpoint ID:** T15
-        
-        **Purpose:** Archive a card (mark as closed). The card leaves open listings but remains readable.
-        
-        **Contract Test:** CT-T12
-        
-        **Request:**
-        - Method: PUT
-        - URL: `/cards/{id}`
-        - Query Parameters: `closed=true`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: Empty JSON object `{}` or any valid JSON
-        
-        **Behavior Requirements:**
-        - After archiving, card is **absent from T2/T3** (open listings)
-        - After archiving, card is **still readable via T4** with `closed: true` (B1)
-        - `dateLastActivity` advances on archive (B2)
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** Used for Discarded cards after 7 days. The next sync run must not recreate the card.
-      operationId: archiveCard
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: closed
-          in: query
-          required: true
-          schema:
-            type: boolean
-            default: true
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Card archived
-    delete:
-      tags: [Cards]
-      summary: T16 - Hard delete a card
-      description: |
-        **Endpoint ID:** T16
-        
-        **Purpose:** Permanently delete a card from the board.
-        
-        **Contract Test:** CT-T13
-        
-        **Request:**
-        - Method: DELETE
-        - URL: `/cards/{id}`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: Empty JSON object `{}` or any valid JSON
-        
-        **Behavior Requirements:**
-        - After deletion, card is **completely removed** from the board
-        - Subsequent calls to T4 return `404 Not Found` (CT-T13)
-        - Used for duplicate cleanup
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card IDs (after deletion)
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** This is a hard delete, not an archive. The card ID is never reused (B7).
-      operationId: deleteCard
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Card deleted
-        '404':
-          description: Card not found
-
-  /cards:
-    post:
-      tags: [Cards]
-      summary: T5 - Create a new card
-      description: |
-        **Endpoint ID:** T5
-        
-        **Purpose:** Create a new card on a specific list.
-        
-        **Contract Test:** CT-T03, CT-T14, CT-T15
-        
-        **Request:**
-        - Method: POST
-        - URL: `/cards`
-        - Query Parameters:
-          - `idList` (required) - The list ID where the card should be created
-          - `name` (required) - The card title
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        - Body: Empty (parameters in query string)
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: New card ID object
-        
-        **Response Object:**
-        ```json
-        {
-          "id": "new_card_123"
-        }
-        ```
-        
-        **Behavior Requirements:**
-        - Returns the new card's `id`
-        - Unknown list returns `4xx` error
-        - The created card should appear in T2 listing
-        - Card title follows pattern: `#NUM - Company - Role`
-        
-        **Error Handling:**
-        - `4xx` for unknown list IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** Parameters travel in query string even for POST (CT-T15).
-      operationId: createCard
-      parameters:
-        - name: idList
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{listId}}"
-        - name: name
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{cardTitle}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Card created
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    description: The new card identifier
-
-  /cards/{{cardId}}/idList:
-    put:
-      tags: [Cards]
-      summary: T6 - Move a card to another list
-      description: |
-        **Endpoint ID:** T6
-        
-        **Purpose:** Move an existing card from one list to another.
-        
-        **Contract Test:** CT-T05
-        
-        **Request:**
-        - Method: PUT
-        - URL: `/cards/{id}/idList`
-        - Query Parameters:
-          - `value` (required) - The target list ID
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        - Body: Empty (parameter in query string)
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: JSON object (content is ignored by provider)
-        
-        **Behavior Requirements:**
-        - After move, T4 should show the new list ID
-        - After move, T2 should show the card in the new list
-        - `dateLastActivity` MUST advance on every write (B2)
-        - Concurrent moves on different cards do not interfere (B6)
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** This is used when users move cards on the board. The sync detects this and updates
-        the tracker row status.
-      operationId: moveCard
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: value
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{targetListId}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Card moved
-
-  /cards/{{cardId}}/desc:
-    put:
-      tags: [Cards]
-      summary: T7 - Set card description
-      description: |
-        **Endpoint ID:** T7
-        
-        **Purpose:** Replace the description text of a card.
-        
-        **Contract Test:** CT-T06
-        
-        **Request:**
-        - Method: PUT
-        - URL: `/cards/{id}/desc`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        - Body: JSON with `value` field containing the description
-        
-        **Request Body:**
-        ```json
-        {
-          "value": "This is the card description..."
-        }
-        ```
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: JSON object (content is ignored by provider)
-        
-        **Behavior Requirements:**
-        - MUST accept at least **16,384 characters** (B4)
-        - Text round-trips exactly (Unicode, newlines, markdown)
-        - All text is UTF-8 with emoji, accents, special characters
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** Descriptions contain reports (up to ~10,000 characters). The provider caps at 16,384.
-      operationId: setDescription
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - value
-              properties:
-                value:
-                  type: string
-                  description: Card description text (up to 16,384 characters)
-                  default: "{{description}}"
-      responses:
-        '200':
-          description: Description updated
-
-  /cards/{{cardId}}/customField/{{fieldId}}/item:
-    put:
-      tags: [Cards, Custom Fields]
-      summary: T8 - Set custom field value
-      description: |
-        **Endpoint ID:** T8
-        
-        **Purpose:** Store a value in a custom field on a card.
-        
-        **Contract Test:** CT-T07, CT-T08
-        
-        **Request:**
-        - Method: PUT
-        - URL: `/cards/{id}/customField/{fieldId}/item`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        - Body: JSON with `value` object
-        
-        **Request Body:**
-        ```json
-        {
-          "value": {
-            "number": "109"
+        _postman_previewlanguage: json
+      - name: Unauthorized
+        originalRequest:
+          method: GET
+          url: "{{baseUrl}}/boards/{{boardId}}/lists"
+        status: Unauthorized
+        code: 401
+        header:
+          - key: Content-Type
+            value: application/json
+        body: |
+          {
+            "error": "Authentication failed"
           }
-        }
-        ```
-        OR
-        ```json
-        {
-          "value": {
-            "text": "reports/109-acme.md"
+        _postman_previewlanguage: json
+
+  - name: T2 - List open cards on a board
+    description: |
+      **Endpoint ID:** T2
+      
+      **Purpose:** Retrieve all non-archived cards from a board with their current state.
+      
+      **Contract Test:** CT-T03, CT-T14, CT-T15
+      
+      **Behavior Requirements:**
+      - Must return only non-archived cards (B1)
+      - `dateLastActivity` is ISO 8601 string
+      - `customFieldItems` contains structured field values
+      - Extra fields in response are acceptable
+      - The `fields` parameter may be ignored by server
+      
+      **Error Handling:**
+      - `401 Unauthorized` if authentication fails
+      
+      **Note:** This is the primary endpoint for pulling card state. T3 is a fallback.
+    request:
+      method: GET
+      url: "{{baseUrl}}/boards/{{boardId}}/cards"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: filter
+          value: open
+        - key: card_customFieldItems
+          value: "true"
+        - key: fields
+          value: id,name,idList,dateLastActivity,customFieldItems
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: GET
+          url: "{{baseUrl}}/boards/{{boardId}}/cards"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+        body: |
+          [
+            {
+              "id": "card_1",
+              "name": "#1414 - Company - Role",
+              "idList": "list_1",
+              "dateLastActivity": "2026-12-09T10:00:00.000Z",
+              "customFieldItems": [
+                {
+                  "idCustomField": "customField_1",
+                  "value": {"number": "109"}
+                }
+              ]
+            }
+          ]
+        _postman_previewlanguage: json
+
+  - name: T3 - List cards by list (fallback)
+    description: |
+      **Endpoint ID:** T3
+      
+      **Purpose:** Optional fallback endpoint used only if T2 fails.
+      
+      **Behavior Requirements:**
+      - Cards without `idList` are accepted
+      - This endpoint is only used as a fallback
+      
+      **Error Handling:**
+      - `401 Unauthorized` if authentication fails
+    request:
+      method: GET
+      url: "{{baseUrl}}/lists/{{listId}}/cards"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: filter
+          value: open
+        - key: card_customFieldItems
+          value: "true"
+        - key: fields
+          value: id,name,idList,dateLastActivity,customFieldItems
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: GET
+          url: "{{baseUrl}}/lists/{{listId}}/cards"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+
+  - name: T4 - Get specific card by ID
+    description: |
+      **Endpoint ID:** T4
+      
+      **Purpose:** Retrieve detailed information about a specific card, including its archived status.
+      
+      **Contract Test:** CT-T04
+      
+      **Behavior Requirements:**
+      - **Archived cards MUST stay readable** (B1)
+      - For archived cards: `closed: true`
+      - For unknown cards: `404` status
+      - Any non-2xx response is treated as "card missing" by the provider
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** This is critical for tracking card state. Archived cards (Discarded after 7 days)
+      must remain readable to prevent recreation.
+    request:
+      method: GET
+      url: "{{baseUrl}}/cards/{{cardId}}"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: fields
+          value: idList,closed
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: GET
+          url: "{{baseUrl}}/cards/{{cardId}}"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+        body: |
+          {
+            "idList": "list_1",
+            "closed": false
           }
-        }
-        ```
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: JSON object (content is ignored by provider)
-        
-        **Behavior Requirements:**
-        - The provider sends three hardcoded field IDs: JobID, Score, Rapport
-        - **Any field ID MUST be accepted** (CT-T08)
-        - The three PUTs for one card arrive **in parallel** (B6)
-        - SHOULD return stored values in T2 `customFieldItems`
-        - Otherwise, identity falls back to the `#NUM -` title
-        
-        **Custom Field Value Types:**
-        - `number`: Numeric value (sent as string by Trello)
-        - `text`: Text value (file path, report reference, etc.)
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** These fields store jobId, score, and report path. All three are pushed simultaneously.
-      operationId: setCustomField
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: fieldId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{fieldId}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - value
-              properties:
-                value:
-                  type: object
-                  description: Custom field value (number or text)
-                  default: '{"number": "{{fieldValue}}"}'
-      responses:
-        '200':
-          description: Custom field updated
+        _postman_previewlanguage: json
+      - name: Not Found
+        originalRequest:
+          method: GET
+          url: "{{baseUrl}}/cards/{{cardId}}"
+        status: Not Found
+        code: 404
+        header:
+          - key: Content-Type
+            value: application/json
+        body: |
+          {
+            "error": "Card not found"
+          }
+        _postman_previewlanguage: json
 
-  /boards/{{boardId}}/labels:
-    get:
-      tags: [Labels]
-      summary: T9 - List all labels on a board
-      description: |
-        **Endpoint ID:** T9
-        
-        **Purpose:** Retrieve all labels (tags) configured on a board.
-        
-        **Contract Test:** CT-T09
-        
-        **Request:**
-        - Method: GET
-        - URL: `/boards/{board}/labels`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: Array of label objects
-        
-        **Label Object:**
-        ```json
-        {
-          "id": "label_123",
-          "name": "Score: 4/5",
-          "color": "green"
-        }
-        ```
-        
-        **Color Values:**
-        - Used colors: `green`, `yellow`, `orange`, `red`
-        - Other standard Trello colors may be present
-        
-        **Behavior Requirements:**
-        - Returns all labels on the board
-        - Labels are used to tag score levels on cards
-        
-        **Error Handling:**
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** Score labels are named like "Score: 4/5" and color-coded.
-      operationId: listLabels
-      parameters:
-        - name: boardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{boardId}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Array of labels
-    post:
-      tags: [Labels]
-      summary: T10 - Create a new label
-      description: |
-        **Endpoint ID:** T10
-        
-        **Purpose:** Create a new label on a board.
-        
-        **Contract Test:** CT-T09
-        
-        **Request:**
-        - Method: POST
-        - URL: `/boards/{board}/labels`
-        - Query Parameters:
-          - `name` (required) - Label name
-          - `color` (required) - Label color
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        - Body: Empty (parameters in query string)
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: New label ID object
-        
-        **Response Object:**
-        ```json
-        {
-          "id": "new_label_123"
-        }
-        ```
-        
-        **Behavior Requirements:**
-        - Returns the new label's `id`
-        - Label names look like: "Score: 4/5"
-        - Colors used: `green`, `yellow`, `orange`, `red`
-        - The created label should appear in T9 listing
-        
-        **Error Handling:**
-        - `400 Bad Request` for missing parameters
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** Parameters travel in query string even for POST (CT-T15).
-      operationId: createLabel
-      parameters:
-        - name: boardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{boardId}}"
-        - name: name
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{labelName}}"
-        - name: color
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{labelColor}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Label created
+  - name: T5 - Create a new card
+    description: |
+      **Endpoint ID:** T5
+      
+      **Purpose:** Create a new card on a specific list.
+      
+      **Contract Test:** CT-T03, CT-T14, CT-T15
+      
+      **Behavior Requirements:**
+      - Returns the new card's `id`
+      - Unknown list returns `4xx` error
+      - The created card should appear in T2 listing
+      - Card title follows pattern: `#NUM - Company - Role`
+      
+      **Error Handling:**
+      - `4xx` for unknown list IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** Parameters travel in query string even for POST (CT-T15).
+    request:
+      method: POST
+      url: "{{baseUrl}}/cards"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: idList
+          value: "{{listId}}"
+        - key: name
+          value: "{{cardTitle}}"
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: POST
+          url: "{{baseUrl}}/cards"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+        body: |
+          {
+            "id": "new_card_123"
+          }
+        _postman_previewlanguage: json
 
-  /cards/{{cardId}}/idLabels:
-    post:
-      tags: [Labels]
-      summary: T11 - Attach a label to a card
-      description: |
-        **Endpoint ID:** T11
-        
-        **Purpose:** Attach (tag) a card with a specific label.
-        
-        **Contract Test:** CT-T09
-        
-        **Request:**
-        - Method: POST
-        - URL: `/cards/{id}/idLabels`
-        - Query Parameters: `value={labelId}`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        - Body: Empty
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: JSON object
-        
-        **Behavior Requirements:**
-        - **Repeat MUST succeed** - Sent again on every push (idempotent)
-        - The same label can be attached multiple times to the same card
-        - Used to tag cards with their score level
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card or label IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** This is called on every sync push, so it must be idempotent.
-      operationId: attachLabel
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: value
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{labelId}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Label attached
+  - name: T6 - Move card to another list
+    description: |
+      **Endpoint ID:** T6
+      
+      **Purpose:** Move an existing card from one list to another.
+      
+      **Contract Test:** CT-T05
+      
+      **Behavior Requirements:**
+      - After move, T4 should show the new list ID
+      - After move, T2 should show the card in the new list
+      - `dateLastActivity` MUST advance on every write (B2)
+      - Concurrent moves on different cards do not interfere (B6)
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** This is used when users move cards on the board. The sync detects this and updates
+      the tracker row status.
+    request:
+      method: PUT
+      url: "{{baseUrl}}/cards/{{cardId}}/idList"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: value
+          value: "{{targetListId}}"
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: PUT
+          url: "{{baseUrl}}/cards/{{cardId}}/idList"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
 
-  /cards/{{cardId}}/attachments:
-    get:
-      tags: [Attachments]
-      summary: T12 - List attachments on a card
-      description: |
-        **Endpoint ID:** T12
-        
-        **Purpose:** Retrieve all attachments (CV DOCX files) attached to a card.
-        
-        **Contract Test:** CT-T10, CT-T11
-        
-        **Request:**
-        - Method: GET
-        - URL: `/cards/{id}/attachments`
-        - Query Parameters: `fields=id,name`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: Array of attachment objects
-        
-        **Attachment Object:**
-        ```json
-        {
-          "id": "attachment_123",
-          "name": "CV_Doe.docx"
-        }
-        ```
-        
-        **Behavior Requirements:**
-        - Returns all attachments on the specified card
-        - Attachments are DOCX files (CVs)
-        - Soft-deleted attachments are not listed
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** Each card should have at most one live CV attachment.
-      operationId: listAttachments
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: fields
-          in: query
-          schema:
-            type: string
-            default: id,name
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Array of attachments
-    post:
-      tags: [Attachments]
-      summary: T13 - Upload a new attachment to a card
-      description: |
-        **Endpoint ID:** T13
-        
-        **Purpose:** Upload a new DOCX CV file as an attachment to a card.
-        
-        **Contract Test:** CT-T10, CT-T11
-        
-        **Request:**
-        - Method: POST
-        - URL: `/cards/{id}/attachments`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        - Body: Multipart form data with `file` part
-        
-        **Multipart Form Data:**
-        - Part name: `file`
-        - Content: DOCX file binary content
-        - Filename: The CV filename (e.g., "CV_Doe.docx")
-        - Content-Type: `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: Attachment ID object
-        
-        **Response Object:**
-        ```json
-        {
-          "id": "new_attachment_123"
-        }
-        ```
-        
-        **Behavior Requirements:**
-        - **Two attachments with the same file name MUST coexist** (B5, CT-T11)
-        - Accepts files of at least 5 MB (B5)
-        - Uploads are done **before** deletes when regenerating CVs (E2E-05)
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** DOCX CVs are typically well under 1 MB. Replacement workflow: upload new, then delete old.
-      operationId: uploadAttachment
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required:
-                - file
-              properties:
-                file:
-                  type: string
-                  format: binary
-                  description: DOCX file content for CV upload
-      responses:
-        '200':
-          description: Attachment uploaded
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    description: The new attachment identifier
+  - name: T7 - Set card description
+    description: |
+      **Endpoint ID:** T7
+      
+      **Purpose:** Replace the description text of a card.
+      
+      **Contract Test:** CT-T06
+      
+      **Behavior Requirements:**
+      - MUST accept at least **16,384 characters** (B4)
+      - Text round-trips exactly (Unicode, newlines, markdown)
+      - All text is UTF-8 with emoji, accents, special characters
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** Descriptions contain reports (up to ~10,000 characters). The provider caps at 16,384.
+    request:
+      method: PUT
+      url: "{{baseUrl}}/cards/{{cardId}}/desc"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: |
+          {
+            "value": "{{description}}"
+          }
+        options:
+          raw:
+            language: json
+    response:
+      - name: Success
+        originalRequest:
+          method: PUT
+          url: "{{baseUrl}}/cards/{{cardId}}/desc"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
 
-  /cards/{{cardId}}/attachments/{{attachmentId}}:
-    delete:
-      tags: [Attachments]
-      summary: T14 - Delete an attachment from a card
-      description: |
-        **Endpoint ID:** T14
-        
-        **Purpose:** Remove a specific attachment from a card.
-        
-        **Contract Test:** CT-T11
-        
-        **Request:**
-        - Method: DELETE
-        - URL: `/cards/{id}/attachments/{attId}`
-        - Auth: `key` and `token` query parameters
-        - Headers: `Content-Type: application/json`
-        
-        **Response:**
-        - Status: `200 OK`
-        - Body: Empty JSON object `{}`
-        
-        **Behavior Requirements:**
-        - Removes **only the specified attachment**
-        - Other attachments on the card remain
-        - Used in cleanup workflows (duplicate CVs, regeneration)
-        
-        **Error Handling:**
-        - `404 Not Found` for unknown card or attachment IDs
-        - `401 Unauthorized` for authentication failures
-        
-        **Note:** When regenerating CVs, the new file is uploaded first (T13), then the old one is deleted (T14).
-      operationId: deleteAttachment
-      parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{cardId}}"
-        - name: attachmentId
-          in: path
-          required: true
-          schema:
-            type: string
-            default: "{{attachmentId}}"
-        - name: key
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloKey}}"
-        - name: token
-          in: query
-          required: true
-          schema:
-            type: string
-            default: "{{trelloToken}}"
-      responses:
-        '200':
-          description: Attachment deleted
+  - name: T8 - Set custom field value
+    description: |
+      **Endpoint ID:** T8
+      
+      **Purpose:** Store a value in a custom field on a card.
+      
+      **Contract Test:** CT-T07, CT-T08
+      
+      **Behavior Requirements:**
+      - The provider sends three hardcoded field IDs: JobID, Score, Rapport
+      - **Any field ID MUST be accepted** (CT-T08)
+      - The three PUTs for one card arrive **in parallel** (B6)
+      - SHOULD return stored values in T2 `customFieldItems`
+      - Otherwise, identity falls back to the `#NUM -` title
+      
+      **Custom Field Value Types:**
+      - `number`: Numeric value (sent as string by Trello)
+      - `text`: Text value (file path, report reference, etc.)
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** These fields store jobId, score, and report path. All three are pushed simultaneously.
+    request:
+      method: PUT
+      url: "{{baseUrl}}/cards/{{cardId}}/customField/{{fieldId}}/item"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+      body:
+        mode: raw
+        raw: |
+          {
+            "value": {
+              "number": "{{fieldValue}}"
+            }
+          }
+        options:
+          raw:
+            language: json
+    response:
+      - name: Success
+        originalRequest:
+          method: PUT
+          url: "{{baseUrl}}/cards/{{cardId}}/customField/{{fieldId}}/item"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
 
-components: {}
+  - name: T9 - List all labels on a board
+    description: |
+      **Endpoint ID:** T9
+      
+      **Purpose:** Retrieve all labels (tags) configured on a board.
+      
+      **Contract Test:** CT-T09
+      
+      **Color Values:**
+      - Used colors: `green`, `yellow`, `orange`, `red`
+      - Other standard Trello colors may be present
+      
+      **Behavior Requirements:**
+      - Returns all labels on the board
+      - Labels are used to tag score levels on cards
+      
+      **Error Handling:**
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** Score labels are named like "Score: 4/5" and color-coded.
+    request:
+      method: GET
+      url: "{{baseUrl}}/boards/{{boardId}}/labels"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: GET
+          url: "{{baseUrl}}/boards/{{boardId}}/labels"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+
+  - name: T10 - Create a new label
+    description: |
+      **Endpoint ID:** T10
+      
+      **Purpose:** Create a new label on a board.
+      
+      **Contract Test:** CT-T09
+      
+      **Behavior Requirements:**
+      - Returns the new label's `id`
+      - Label names look like: "Score: 4/5"
+      - Colors used: `green`, `yellow`, `orange`, `red`
+      - The created label should appear in T9 listing
+      
+      **Error Handling:**
+      - `400 Bad Request` for missing parameters
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** Parameters travel in query string even for POST (CT-T15).
+    request:
+      method: POST
+      url: "{{baseUrl}}/boards/{{boardId}}/labels"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: name
+          value: "{{labelName}}"
+        - key: color
+          value: "{{labelColor}}"
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: POST
+          url: "{{baseUrl}}/boards/{{boardId}}/labels"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+
+  - name: T11 - Attach label to card
+    description: |
+      **Endpoint ID:** T11
+      
+      **Purpose:** Attach (tag) a card with a specific label.
+      
+      **Contract Test:** CT-T09
+      
+      **Behavior Requirements:**
+      - **Repeat MUST succeed** - Sent again on every push (idempotent)
+      - The same label can be attached multiple times to the same card
+      - Used to tag cards with their score level
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card or label IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** This is called on every sync push, so it must be idempotent.
+    request:
+      method: POST
+      url: "{{baseUrl}}/cards/{{cardId}}/idLabels"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: value
+          value: "{{labelId}}"
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: POST
+          url: "{{baseUrl}}/cards/{{cardId}}/idLabels"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+
+  - name: T12 - List attachments on a card
+    description: |
+      **Endpoint ID:** T12
+      
+      **Purpose:** Retrieve all attachments (CV DOCX files) attached to a card.
+      
+      **Contract Test:** CT-T10, CT-T11
+      
+      **Behavior Requirements:**
+      - Returns all attachments on the specified card
+      - Attachments are DOCX files (CVs)
+      - Soft-deleted attachments are not listed
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** Each card should have at most one live CV attachment.
+    request:
+      method: GET
+      url: "{{baseUrl}}/cards/{{cardId}}/attachments"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: fields
+          value: id,name
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: GET
+          url: "{{baseUrl}}/cards/{{cardId}}/attachments"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+
+  - name: T13 - Upload attachment to card
+    description: |
+      **Endpoint ID:** T13
+      
+      **Purpose:** Upload a new DOCX CV file as an attachment to a card.
+      
+      **Contract Test:** CT-T10, CT-T11
+      
+      **Behavior Requirements:**
+      - **Two attachments with the same file name MUST coexist** (B5, CT-T11)
+      - Accepts files of at least 5 MB (B5)
+      - Uploads are done **before** deletes when regenerating CVs (E2E-05)
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** DOCX CVs are typically well under 1 MB. Replacement workflow: upload new, then delete old.
+    request:
+      method: POST
+      url: "{{baseUrl}}/cards/{{cardId}}/attachments"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+      body:
+        mode: formdata
+        formdata:
+          - key: file
+            type: file
+            src: "{{attachmentPath}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: POST
+          url: "{{baseUrl}}/cards/{{cardId}}/attachments"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+
+  - name: T14 - Delete attachment from card
+    description: |
+      **Endpoint ID:** T14
+      
+      **Purpose:** Remove a specific attachment from a card.
+      
+      **Contract Test:** CT-T11
+      
+      **Behavior Requirements:**
+      - Removes **only the specified attachment**
+      - Other attachments on the card remain
+      - Used in cleanup workflows (duplicate CVs, regeneration)
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card or attachment IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** When regenerating CVs, the new file is uploaded first (T13), then the old one is deleted (T14).
+    request:
+      method: DELETE
+      url: "{{baseUrl}}/cards/{{cardId}}/attachments/{{attachmentId}}"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: DELETE
+          url: "{{baseUrl}}/cards/{{cardId}}/attachments/{{attachmentId}}"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+
+  - name: T15 - Archive a card
+    description: |
+      **Endpoint ID:** T15
+      
+      **Purpose:** Archive a card (mark as closed). The card leaves open listings but remains readable.
+      
+      **Contract Test:** CT-T12
+      
+      **Behavior Requirements:**
+      - After archiving, card is **absent from T2/T3** (open listings)
+      - After archiving, card is **still readable via T4** with `closed: true` (B1)
+      - `dateLastActivity` advances on archive (B2)
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card IDs
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** Used for Discarded cards after 7 days. The next sync run must not recreate the card.
+    request:
+      method: PUT
+      url: "{{baseUrl}}/cards/{{cardId}}"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: closed
+          value: "true"
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: PUT
+          url: "{{baseUrl}}/cards/{{cardId}}"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json
+
+  - name: T16 - Hard delete a card
+    description: |
+      **Endpoint ID:** T16
+      
+      **Purpose:** Permanently delete a card from the board.
+      
+      **Contract Test:** CT-T13
+      
+      **Behavior Requirements:**
+      - After deletion, card is **completely removed** from the board
+      - Subsequent calls to T4 return `404 Not Found` (CT-T13)
+      - Used for duplicate cleanup
+      
+      **Error Handling:**
+      - `404 Not Found` for unknown card IDs (after deletion)
+      - `401 Unauthorized` for authentication failures
+      
+      **Note:** This is a hard delete, not an archive. The card ID is never reused (B7).
+    request:
+      method: DELETE
+      url: "{{baseUrl}}/cards/{{cardId}}"
+      header:
+        - key: Content-Type
+          value: application/json
+      query:
+        - key: key
+          value: "{{trelloKey}}"
+        - key: token
+          value: "{{trelloToken}}"
+    response:
+      - name: Success
+        originalRequest:
+          method: DELETE
+          url: "{{baseUrl}}/cards/{{cardId}}"
+        status: Ok
+        code: 200
+        header:
+          - key: Content-Type
+            value: application/json

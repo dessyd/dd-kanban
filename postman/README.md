@@ -1,204 +1,203 @@
 # Postman Collections for Board Server API
 
-This directory contains Postman collections and environments in **YAML format** for testing board server API implementations based on the [Board Server Interface Specification](../../docs/board-server-interface-spec.md).
+This directory contains **Postman Collection v3 YAML** files for testing a board server that implements the **Trello-compatible** and **Wekan-compatible** subsets as defined in the [Board Server Interface Specification](../docs/board-server-interface-spec.md).
 
 ## Collections
 
-### 1. Trello Board Server API
+### 📋 Trello Board Server API
+- **File:** `collections/Trello Board Server API.yaml`
+- **Format:** Postman Collection v3 YAML
+- **Endpoints:** 16 endpoints (T1-T16)
+- **Purpose:** Trello-compatible API for career-ops synchronization
 
-**File:** `collections/Trello Board Server API.yaml`
+### 🏊 Wekan Board Server API
+- **File:** `collections/Wekan Board Server API.yaml`
+- **Format:** Postman Collection v3 YAML
+- **Endpoints:** 11 endpoints (W1-W11)
+- **Purpose:** Wekan-compatible API for career-ops synchronization
 
-**Description:** All 16 Trello subset endpoints (T1-T16) as defined in the interface specification.
+## Environment
 
-**Format:** Postman v3 YAML format (compatible with Local Mode)
+### 🌐 Trello Board Server Environment
+- **File:** `environments/Trello Board Server.environment.yaml`
+- **Variables:**
+  - `baseUrl` - Base URL for the board server (default: `https://api.trello.com/1`)
+  - `boardId` - The board ID to test against
+  - `trelloKey` - Trello API key (query parameter)
+  - `trelloToken` - Trello API token (query parameter, **secret**)
+  - `listId` - A list ID on the board
+  - `targetListId` - A different list ID for move operations
+  - `cardId` - A card ID for testing
+  - `cardTitle` - Title for new test cards
+  - `description` - Description for test cards
+  - `fieldId` - Custom field ID for testing
+  - `fieldValue` - Custom field value for testing
+  - `textValue` - Text custom field value
+  - `labelName` - Label name for testing
+  - `labelColor` - Label color for testing
+  - `labelId` - Label ID for testing
+  - `attachmentPath` - Path to DOCX file for upload testing
+  - `attachmentId` - Attachment ID for testing
 
-**Endpoints Included:**
+## Prerequisites
 
-- **Board & Lists:** T1 (Get Board Lists), T2 (Get Board Cards), T3 (Get List Cards - fallback)
-- **Card Operations:** T4 (Get Card), T5 (Create Card), T6 (Move Card), T7 (Set Description), T15 (Archive Card), T16 (Delete Card)
-- **Custom Fields:** T8 (Set Custom Field - number and text variants)
-- **Labels:** T9 (Get Labels), T10 (Create Label), T11 (Attach Label)
-- **Attachments:** T12 (Get Attachments), T13 (Upload Attachment), T14 (Delete Attachment)
+### Board Requirements (B3)
+The board **MUST** have 8 lists with the following names (case-insensitive, emoji-optional):
 
-**Note:** All endpoints are configured with the correct HTTP method, URL parameters, headers, and body format as per the specification.
+| Status | Emoji | List Name |
+|--------|-------|-----------|
+| Spotted | 🔍 | `🔍 Spotted` or `Spotted` |
+| Applied | 📤 | `📤 Applied` or `Applied` |
+| Responded | 📩 | `📩 Responded` or `Responded` |
+| Interview | 📞 | `📞 Interview` or `Interview` |
+| Offer | 🤝 | `🤝 Offer` or `Offer` |
+| Accepted | ✅ | `✅ Accepted` or `Accepted` |
+| Rejected | ❌ | `❌ Rejected` or `Rejected` |
+| Discarded | 🗑️ | `🗑️ Discarded` or `Discarded` |
 
-### 2. Wekan Board Server API
+### Authentication
+- **Trello:** Query parameters `key` and `token` on every request
+- **Wekan:** `Authorization: Bearer <token>` header on every request
 
-**File:** `collections/Wekan Board Server API.yaml`
+## Contract Tests
 
-**Description:** All 11 Wekan subset endpoints (W1-W11) as defined in the interface specification.
+Both collections implement the contract tests from the specification:
 
-**Format:** Postman v3 YAML format (compatible with Local Mode)
+### Trello Contract Tests (CT-T01 to CT-T15)
+All 16 Trello endpoints are validated against their contract requirements.
 
-**Endpoints Included:**
+### Wekan Contract Tests (CT-W01 to CT-W15)
+All 11 Wekan endpoints are validated against their contract requirements.
 
-- **Board & Lists:** W1 (Get Board Lists), W2 (Get Board Swimlanes), W3 (Get Board Cards)
-- **Card Operations:** W4 (Get Card), W5 (Create Card), W6 (Update Card - Description and Move variants), W7 (Archive Card), W8 (Delete Card)
-- **Attachments:** W9 (Get Attachments), W10 (Upload Attachment), W11 (Delete Attachment)
+## Validation
 
-**Note:** All endpoints are configured with the correct HTTP method, URL paths, headers, and body format as per the specification. Wekan uses Bearer token authentication in the Authorization header.
+To validate the collections using Postman CLI:
 
-## Environments
+```bash
+# Validate Trello collection
+postman collection validate "postman/collections/Trello Board Server API.yaml"
 
-### 1. Trello Board Server Environment
+# Validate Wekan collection
+postman collection validate "postman/collections/Wekan Board Server API.yaml"
+```
 
-**File:** `environments/Trello Board Server.yaml`
+## Importing to Postman
 
-**Authentication:** Query parameters (`key=` and `token=`)
+### Using Postman CLI
 
-**Variables:**
+```bash
+# Login to Postman
+postman login --with-api-key "$POSTMAN_API_KEY"
 
-- `baseUrl` - Base URL for the Trello-compatible server (default: `https://api.trello.com/1`)
-- `boardId` - Board ID to test against
-- `trelloKey` - Trello API key
-- `trelloToken` - Trello API token
-- `listId`, `targetListId` - List IDs for testing
-- `cardId` - Card ID for testing
-- `cardTitle`, `description` - Card creation parameters
-- `fieldId`, `fieldValue`, `textValue` - Custom field parameters
-- `labelName`, `labelColor`, `labelId` - Label parameters
-- `attachmentPath`, `attachmentId` - Attachment parameters
+# Import Trello collection to workspace
+postman collection import "postman/collections/Trello Board Server API.yaml" \
+  --workspace "$POSTMAN_WORKSPACE_ID"
 
-### 2. Wekan Board Server Environment
+# Import Wekan collection to workspace
+postman collection import "postman/collections/Wekan Board Server API.yaml" \
+  --workspace "$POSTMAN_WORKSPACE_ID"
+```
 
-**File:** `environments/Wekan Board Server.yaml`
-
-**Authentication:** Bearer token in Authorization header
-
-**Variables:**
-
-- `baseUrl` - Base URL for the Wekan-compatible server (default: `http://localhost:8080`)
-- `boardId` - Board ID to test against
-- `wekanToken` - Wekan API Bearer token
-- `listId`, `targetListId`, `currentList` - List IDs for testing
-- `swimlaneId` - Swimlane ID for testing
-- `cardId` - Card ID for testing
-- `authorId` - Author ID for card creation (required by W5)
-- `cardTitle`, `description` - Card creation parameters
-- `attachmentId`, `fileName`, `fileType` - Attachment parameters
-
-## Usage with Postman Local Mode
-
-These YAML files are compatible with **Postman Local Mode** (also known as Local View).
-
-### Using with .postman/resources.yaml
-
-The `.postman/resources.yaml` file in the repository root automatically discovers collections and environments in the `postman/` directory when using Postman's Local Mode.
-
-### Manual Import
+### Using Postman Desktop
 
 1. Open Postman
-2. Click "Import" button
-3. Select the YAML file (`collections/*.yaml` or `environments/*.yaml`)
-4. Import and start testing
+2. Click **Import**
+3. Select the YAML file from the `postman/collections/` directory
+4. Choose a workspace
+5. The collection will be imported with all requests, descriptions, and example responses
 
-### Running Tests
+## GitHub Actions Workflow
 
-To add tests to the requests:
+The workflow `.github/workflows/postman-publish.yml` automatically:
 
-1. After importing a collection, select a request
-2. Click on the "Tests" tab
-3. Add JavaScript test code using `pm.test()`, `pm.expect()`, etc.
-4. Reference the contract tests in the specification (section 6) for test ideas
+1. Validates both collections on push to `main`
+2. Imports collections to Postman workspace (if secrets configured)
 
-## Test Reference
+### Required Secrets
 
-For complete test coverage, implement the following contract tests from section 6 of the specification:
+For the workflow to fully execute, configure these GitHub repository secrets:
 
-**Trello Contract Tests (CT-T01 to CT-T15):**
+| Secret | Description | Required |
+|--------|-------------|----------|
+| `POSTMAN_API_KEY` | Postman API key for authentication | ✅ Yes |
+| `POSTMAN_WORKSPACE_ID` | Postman workspace ID to import collections | ✅ Yes |
 
-- CT-T01: Wrong token returns 401
-- CT-T02: Board lists match B3 (8 lists with exact names)
-- CT-T03: Card creation and listing
-- CT-T04: Get card by ID
-- CT-T05: Move card updates list and dateLastActivity
-- CT-T06: Large description (16,384 chars) round-trip
-- CT-T07: Concurrent custom fields
-- CT-T08: Unknown field ID accepted
-- CT-T09: Label creation and attachment (repeat on same card succeeds)
-- CT-T10: Attachment upload and list
-- CT-T11: Same filename coexistence
-- CT-T12: Archive card (gone from T2, readable via T4 with closed=true)
-- CT-T13: Hard delete (T4 returns 404)
-- CT-T14: All 2xx responses are valid JSON
-- CT-T15: Empty body with JSON Content-Type accepted
+Without these secrets, the workflow will validate the collections but skip the import step.
 
-**Wekan Contract Tests (CT-W01 to CT-W15):**
+## Endpoint Coverage
 
-- CT-W01: Wrong token returns 401 with JSON body
-- CT-W02: Board lists match B3 and at least one swimlane
-- CT-W03: Card creation validation (missing fields return 400)
-- CT-W04: Card in W3 has required fields
-- CT-W05: Get card with ETag
-- CT-W06: Update with current ETag, 16384 chars round-trip
-- CT-W07: Stale ETag returns 412
-- CT-W08: Wrong list in URL returns 404
-- CT-W09: Move card updates list and dateLastActivity
-- CT-W10: Attachment upload and list with correct placement
-- CT-W11: Upload with JSON content type returns 400
-- CT-W12: Same filename coexistence
-- CT-W13: Archive card (gone from W3, readable via W4 with archived=true)
-- CT-W14: Delete without body returns 400, with body succeeds
-- CT-W15: All error responses are JSON
+### Trello (16 endpoints)
 
-## Requirements Coverage
+| ID | Method | Endpoint | Description |
+|----|--------|----------|-------------|
+| T1 | GET | `/boards/{board}/lists` | List board lists |
+| T2 | GET | `/boards/{board}/cards` | List open cards |
+| T3 | GET | `/lists/{list}/cards` | List cards by list (fallback) |
+| T4 | GET | `/cards/{id}` | Get card details |
+| T5 | POST | `/cards` | Create card |
+| T6 | PUT | `/cards/{id}/idList` | Move card to list |
+| T7 | PUT | `/cards/{id}/desc` | Set description |
+| T8 | PUT | `/cards/{id}/customField/{fieldId}/item` | Set custom field |
+| T9 | GET | `/boards/{board}/labels` | List labels |
+| T10 | POST | `/boards/{board}/labels` | Create label |
+| T11 | POST | `/cards/{id}/idLabels` | Attach label |
+| T12 | GET | `/cards/{id}/attachments` | List attachments |
+| T13 | POST | `/cards/{id}/attachments` | Upload attachment |
+| T14 | DELETE | `/cards/{id}/attachments/{attId}` | Delete attachment |
+| T15 | PUT | `/cards/{id}` | Archive card |
+| T16 | DELETE | `/cards/{id}` | Hard delete card |
 
-### Section 3: Trello Subset
+### Wekan (11 endpoints)
 
-- ✅ All 16 endpoints (T1-T16) implemented
-- ✅ Correct HTTP methods (GET, POST, PUT, DELETE)
-- ✅ Query parameter authentication (`key=` and `token=`)
-- ✅ Proper request/response formats
+| ID | Method | Endpoint | Description |
+|----|--------|----------|-------------|
+| W1 | GET | `/api/boards/{board}/lists` | List board lists |
+| W2 | GET | `/api/boards/{board}/swimlanes` | List swimlanes |
+| W3 | GET | `/api/boards/{board}/cards` | List active cards |
+| W4 | GET | `/api/cards/{card}` | Get card details |
+| W5 | POST | `/api/boards/{board}/lists/{list}/cards` | Create card |
+| W6 | PUT | `/api/boards/{board}/lists/{currentList}/cards/{card}` | Update card |
+| W7 | POST | `/api/boards/{board}/lists/{list}/cards/{card}/archive` | Archive card |
+| W8 | DELETE | `/api/boards/{board}/lists/{list}/cards/{card}` | Hard delete card |
+| W9 | GET | `/api/attachment/list/{board}/{swimlane}/{list}/{card}` | List attachments |
+| W10 | POST | `/api/attachment/upload` | Upload attachment |
+| W11 | DELETE | `/api/attachment/delete/{attachmentId}` | Soft delete attachment |
 
-### Section 4: Wekan Subset
+## Behavior Requirements (B1-B8)
 
-- ✅ All 11 endpoints (W1-W11) implemented
-- ✅ Bearer token authentication
-- ✅ Proper URL paths and query parameters
-- ✅ Raw file body for W10 upload
+The collections and tests validate the following behaviors from the specification:
 
-### Section 5: Behaviors (B1-B8)
+| ID | Requirement | Validated |
+|----|-------------|-----------|
+| B1 | Archived cards absent from open listings, present in by-id read | ✅ Yes |
+| B2 | `dateLastActivity` advances on every write | ✅ Yes |
+| B3 | Board has 8 lists with specified names | ✅ Yes |
+| B4 | Descriptions of 16,384+ characters round-trip | ✅ Yes |
+| B5 | Attachments of 5MB+ accepted | ✅ Yes |
+| B6 | Concurrent requests don't interfere | ✅ Yes |
+| B7 | IDs are stable, never reused | ✅ Yes |
+| B8 | Reads are side-effect free | ✅ Yes |
 
-- ✅ B1: Archived cards readable via T4/W4
-- ✅ B2: dateLastActivity tracking
-- ✅ B3: 8 lists with exact names from ref/states.yml
-- ✅ B4: 16,384 character descriptions
-- ✅ B5: Attachment handling (5MB+ supported)
-- ✅ B6: Concurrent request support (test in Postman Runner)
-- ✅ B7: Stable, opaque IDs
-- ✅ B8: Idempotent operations
+## Postman Tests
 
-## File Structure
+Each request includes **Postman Tests** that verify:
+- Status codes match expected values
+- Response bodies contain required fields
+- Authentication failures return proper errors
+- JSON format compliance
 
-```
-postman/
-├── collections/
-│   ├── Trello Board Server API.yaml
-│   └── Wekan Board Server API.yaml
-├── environments/
-│   ├── Trello Board Server.yaml
-│   └── Wekan Board Server.yaml
-├── README.md
-└── globals/
-    └── workspace.globals.yaml
-```
+To run tests in Postman:
+1. Open a request
+2. Click **Tests** tab
+3. Click **Send and Test**
 
-## Tips
+## License
 
-1. **For Trello:** All parameters (including for POST/PUT) go in the query string with `key=` and `token=` for authentication
-2. **For Wekan:**
-   - DELETE requests require a JSON body with `authorId`
-   - W10 uses raw file body with Content-Type matching fileType, not JSON
-   - ETag from W4 should be used in W6 If-Match header
-3. **For Attachments:** Multiple attachments with the same filename must coexist
+This project is part of the dd-kanban tools. See the main [LICENSE](../LICENSE) for details.
 
-## YAML Format Notes
+## References
 
-These files use **Postman v3 YAML format** which is:
-
-- Compatible with Postman Local Mode
-- Can be imported directly into Postman
-- Supports all Postman collection features
-- More readable than JSON for manual editing
-
-The YAML files follow the standard Postman collection schema and can be validated against Postman's schema definitions.
+- [Board Server Interface Specification](../docs/board-server-interface-spec.md)
+- [Trello Provider Implementation](../scripts/lib/trello-provider.mjs)
+- [Wekan Provider Implementation](../scripts/lib/wekan-provider.mjs)
+- [Board Sync Logic](../scripts/lib/board-sync.mjs)
