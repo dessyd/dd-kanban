@@ -151,7 +151,7 @@ The target workspace comes from `.postman/resources.yaml`.
 | W3 | GET | `/api/boards/{board}/cards` | List active cards |
 | W4 | GET | `/api/cards/{card}` | Get card details |
 | W5 | POST | `/api/boards/{board}/lists/{list}/cards` | Create card |
-| W6 | PUT | `/api/boards/{board}/lists/{currentList}/cards/{card}` | Update card |
+| W6 | PUT | `/api/boards/{board}/lists/{list}/cards/{card}` | Update card |
 | W7 | POST | `/api/boards/{board}/lists/{list}/cards/{card}/archive` | Archive card |
 | W8 | DELETE | `/api/boards/{board}/lists/{list}/cards/{card}` | Hard delete card |
 | W9 | GET | `/api/attachment/list/{board}/{swimlane}/{list}/{card}` | List attachments |
